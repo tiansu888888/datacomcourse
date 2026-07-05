@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 12: Internet-based Applications - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 12: Internet-based Applications</span>
+            <span class="lang-cn">第 12 周：互联网应用</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. Electronic Mail (SMTP, POP3, IMAP) (8.1)</h3>
+                    <ul>
+                        <li><strong>Simple Mail Transfer Protocol (SMTP):</strong> Used to push email messages from a client to a server, or between email servers (uses TCP port 25).</li>
+                        <li><strong>Post Office Protocol v3 (POP3):</strong> Downloads emails from server to local machine and typically deletes them from the server (uses TCP port 110).</li>
+                        <li><strong>Internet Message Access Protocol (IMAP):</strong> Syncs and maintains emails on the server, permitting access from multiple devices (uses TCP port 143).</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. Web Access & HTTP/HTTPS Security (8.2 - 8.3)</h3><p>Hypertext Transfer Protocol (HTTP) handles plain text request-response communication between web browsers and servers (uses port 80). <strong>HTTPS</strong> secures this by executing a TLS (Transport Layer Security) handshake (uses port 443). The TLS handshake authenticates the server using digital certificates and encrypts all subsequent HTTP payload details using symmetric keys.</p></div>
+                <div class='step'><h3>3. Multimedia Applications (8.4)</h3><p>Real-time multimedia transmission (like voice over IP or streaming video) demands high bandwidth and is sensitive to packet delays. It typically relies on Real-time Transport Protocol (RTP) running over UDP to minimize transmission overhead and packet buffering latency.</p></div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. 电子邮件 (SMTP, POP3, IMAP) (8.1)</h3>
+                    <ul>
+                        <li><strong>简单邮件传输协议 (SMTP)：</strong> 用于将电子邮件消息从客户端发送到服务器，或在邮件服务器之间发送（使用 TCP 端口 25）。</li>
+                        <li><strong>邮局协议第 3 版 (POP3)：</strong> 将电子邮件从服务器下载到本地计算机，通常会从服务器上删除邮件（使用 TCP 端口 110）。</li>
+                        <li><strong>互联网消息访问协议 (IMAP)：</strong> 在服务器上同步和保留电子邮件，允许从多个设备访问（使用 TCP 端口 143）。</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. 网络访问和 HTTP/HTTPS 安全性 (8.2 - 8.3)</h3><p>超文本传输协议 (HTTP) 处理网络浏览器和服务器之间的纯文本请求-响应通信（使用端口 80）。<strong>HTTPS</strong> 通过执行 TLS（传输层安全）握手来保护其安全性（使用端口 443）。TLS 握手使用数字证书验证服务器身份，并使用对称密钥对后续所有 HTTP 有效载荷数据进行加密。</p></div>
+                <div class='step'><h3>3. 多媒体应用 (8.4)</h3><p>实时多媒体传输（如 IP 电话或流媒体视频）需要高带宽，并且对数据包延迟非常敏感。它通常依赖于在 UDP 上运行的实时传输协议 (RTP)，以最大程度地减少传输开销和数据包缓冲延迟。</p></div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: HTTP vs HTTPS -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Plaintext HTTP vs Encrypted HTTPS</span>
+                <span class="lang-cn">概念可视化：纯文本 HTTP 与加密 HTTPS</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- HTTP Line (Plaintext) -->
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="50" y="30">Plaintext HTTP (Port 80)</text>
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="30" rx="5" width="80" x="50" y="50"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="90" y="70" text-anchor="middle">Browser</text>
+                    
+                    <line x1="130" y1="65" x2="470" y2="65" stroke="#D81B60" stroke-width="2"></line>
+                    <text fill="#D81B60" font-family="Arial" font-size="11" font-weight="bold" x="300" y="55" text-anchor="middle">username=admin&password=secret123</text>
+                    
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="30" rx="5" width="80" x="470" y="50"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="510" y="70" text-anchor="middle">Web Server</text>
+                    
+                    <!-- HTTPS Line (Encrypted) -->
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="50" y="140">Encrypted HTTPS (Port 443 - SSL/TLS)</text>
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="30" rx="5" width="80" x="50" y="160"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="90" y="180" text-anchor="middle">Browser</text>
+                    
+                    <line x1="130" y1="175" x2="470" y2="175" stroke="#000000" stroke-width="2"></line>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="300" y="165" text-anchor="middle">x98f237f8ba120fe98cbef2498dfca211... (Encrypted)</text>
+                    
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="30" rx="5" width="80" x="470" y="160"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="510" y="180" text-anchor="middle">Web Server</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>IMAP vs POP3 selection:</strong> Always recommend IMAP if users read email on multiple devices (phone, laptop, tablet). POP3 is only suitable for dedicated single-device workstations with limited mail server storage.</li>
+                <li><strong>SSL/TLS Handshake:</strong> The asymmetric key exchange (RSA or Diffie-Hellman) is used only during the initial TLS handshake to securely share a temporary session key. All subsequent web data packets are encrypted using faster symmetric encryption (AES).</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>IMAP 与 POP3 选择：</strong> 如果用户在多个设备（手机、笔记本电脑、平板电脑）上阅读电子邮件，请始终推荐使用 IMAP。POP3 仅适用于邮件服务器存储空间有限的专用单设备工作站。</li>
+                <li><strong>SSL/TLS 握手：</strong> 非对称密钥交换（RSA 或 Diffie-Hellman）仅在初始 TLS 握手期间使用，以安全地共享临时会话密钥。所有后续的网络数据包都使用速度更快的对称加密 (AES) 进行加密。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Plaintext vs HTTPS Wireshark -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Inspect HTTP vs HTTPS Payloads in Wireshark</span>
+                    <span class="lang-cn">练习 1：在 Wireshark 中检查 HTTP 与 HTTPS 数据载荷</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to capture:</b></p>
+                    <ol>
+                        <li>Open **Wireshark** on your client machine. Start capturing on the active interface.</li>
+                        <li>Open a browser, visit a plaintext site (e.g. <code>http://example.com</code>).</li>
+                        <li>Next, visit a secure HTTPS site (e.g. <code>https://www.google.com</code>).</li>
+                        <li>Stop the Wireshark capture.</li>
+                        <li>Filter HTTP: Enter <code>http</code> in the filter bar. Click a **GET** or **POST** packet, expand the **Hypertext Transfer Protocol** layer in the details, and check the readable headers.</li>
+                        <li>Filter HTTPS: Enter <code>tls</code> in the filter bar. Inspect the client/server hello packets and the subsequent "Application Data" packets (which are fully encrypted).</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>捕获步骤：</b></p>
+                    <ol>
+                        <li>在您的客户端计算机上打开 **Wireshark**。开始捕获活动网卡接口。</li>
+                        <li>打开网页浏览器，访问一个纯文本站点（例如 <code>http://example.com</code>）。</li>
+                        <li>接着，访问一个安全的 HTTPS 站点（例如 <code>https://www.google.com</code>）。</li>
+                        <li>停止 Wireshark 捕获。</li>
+                        <li>过滤 HTTP：在过滤栏中输入 <code>http</code>。点击一个 **GET** 或 **POST** 包，在详细信息中展开 **Hypertext Transfer Protocol** 层，查看完全可读的数据标头。</li>
+                        <li>过滤 HTTPS：在过滤栏中输入 <code>tls</code>。检查客户端/服务器握手包和随后的“Application Data”包（这些数据包已被完全加密）。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w12c0')">
+                    <span class="lang-en">Show Wireshark Output scheme</span>
+                    <span class="lang-cn">显示 Wireshark 输出结构</span>
+                </button>
+                <div class='code-editor' id='code-ans-w12c0' style='display:none;'>[Plaintext HTTP Packet - Fully Readable]:
+Hypertext Transfer Protocol
+    GET /login.php HTTP/1.1\r\n
+    Host: plaintext-site.com\r\n
+    Line-based text data: application/x-www-form-urlencoded
+        user=admin&pass=secret123
+
+[Secure HTTPS Packet - TLS Handshake Client Hello]:
+Transport Layer Security
+    TLSv1.3 Record Layer: Handshake Protocol: Client Hello
+        Version: TLS 1.3 (0x0304)
+        Cipher Suites (17 suites)
+        Extension: server_name (secure-site.com)
+
+*Note: After the handshake completes, all application data packets are labeled as "Application Data" in Wireshark and their payloads are encrypted and completely unreadable.*</div>
+            </div>
+
+            <!-- Exercise 2: Cisco Packet Tracer HTTP/DNS setup -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Setup DNS and Web Server Topology in Packet Tracer</span>
+                    <span class="lang-cn">练习 2：在 Packet Tracer 中搭建 DNS 和 Web 服务器拓扑</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to configure:</b></p>
+                    <ol>
+                        <li>In Packet Tracer, place one PC, one Switch, and two Servers. Connect them using copper straight-through cables.</li>
+                        <li>Name Server0 as **Web-Server** and Server1 as **DNS-Server**.</li>
+                        <li>Configure Static IPs:
+                            <ul>
+                                <li>Client PC: IP `192.168.1.10`, subnet mask `255.255.255.0`, DNS `192.168.1.250`.</li>
+                                <li>DNS-Server: IP `192.168.1.250`, subnet mask `255.255.255.0`.</li>
+                                <li>Web-Server: IP `192.168.1.100`, subnet mask `255.255.255.0`.</li>
+                            </ul>
+                        </li>
+                        <li>Click **DNS-Server** -> Services tab -> DNS. Turn the Service **ON**. Add an A record mapping `www.test.com` to `192.168.1.100`.</li>
+                        <li>Click **Web-Server** -> Services tab -> HTTP. Ensure HTTP and HTTPS services are **ON**.</li>
+                        <li>Click PC -> Desktop -> Web Browser. Type <code>www.test.com</code> and press Go. The index page of the server should load.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>配置步骤：</b></p>
+                    <ol>
+                        <li>在 Packet Tracer 中，放置一台 PC、一台交换机和两台服务器。使用直通双绞线连接它们。</li>
+                        <li>将 Server0 命名为 **Web-Server**，Server1 命名为 **DNS-Server**。</li>
+                        <li>配置静态 IP 地址：
+                            <ul>
+                                <li>客户端 PC: IP `192.168.1.10`，子网掩码 `255.255.255.0`，DNS 服务器设为 `192.168.1.250`。</li>
+                                <li>DNS-Server: IP `192.168.1.250`，子网掩码 `255.255.255.0`。</li>
+                                <li>Web-Server: IP `192.168.1.100`，子网掩码 `255.255.255.0`。</li>
+                            </ul>
+                        </li>
+                        <li>点击 **DNS-Server** -> 服务选项卡 -> DNS。开启该服务。添加一条 A 记录，将名称 `www.test.com` 映射到 IP `192.168.1.100`。</li>
+                        <li>点击 **Web-Server** -> 服务选项卡 -> HTTP。确保 HTTP 和 HTTPS 服务均处于开启状态。</li>
+                        <li>点击 PC -> 桌面 -> 网页浏览器。输入 <code>www.test.com</code> 并按 Go。应能加载出 Web 服务器的索引首页。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w12c1')">
+                    <span class="lang-en">Show Topology Validation Details</span>
+                    <span class="lang-cn">显示拓扑验证细节</span>
+                </button>
+                <div class='code-editor' id='code-ans-w12c1' style='display:none;'>[Configuration Details]:
+1. IPs:
+   - Client PC: 192.168.1.10 (DNS set to 192.168.1.250)
+   - DNS Server: 192.168.1.250 (DNS Service turned ON)
+   - Web Server: 192.168.1.100 (HTTP Service turned ON)
+
+2. DNS Server Service Setup:
+   Name: www.test.com
+   Type: A Record
+   Address: 192.168.1.100
+
+3. Verification:
+   Open Client PC Web Browser. Type: www.test.com
+   Page displays: "Welcome to Cisco Packet Tracer Web Server!"</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 (from Set A MCQ 31) -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Explain the role of DNS in Internet communications.</span>
+                        <span class="lang-cn">解释 DNS 在互联网通信中的作用。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">Translates human-readable domain names into numeric IP addresses.</span>
+                        <span class="lang-cn">将人类可读的域名转换为数字 IP 地址。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Translates physical hardware MAC addresses into IP addresses.</span>
+                        <span class="lang-cn">将物理硬件 MAC 地址转换为 IP 地址。</span>
+                    </label>
+                </div>
+                <!-- Q2 (from Set A MCQ 32) -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Identify which protocol is used to push email from a client to a mail server.</span>
+                        <span class="lang-cn">识别哪种协议用于将电子邮件从客户端发（推）送到邮件服务器。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">POP3</span>
+                        <span class="lang-cn">POP3</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">SMTP</span>
+                        <span class="lang-cn">SMTP</span>
+                    </label>
+                </div>
+                <!-- Q3 (from Set A MCQ 33) -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Identify the default TCP port number used by secure HTTPS traffic.</span>
+                        <span class="lang-cn">识别安全的 HTTPS 流量所使用的默认 TCP 端口号。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">80</span>
+                        <span class="lang-cn">80</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">443</span>
+                        <span class="lang-cn">443</span>
+                    </label>
+                </div>
+                <!-- Q4 (from Set A MCQ 34) -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Explain why real-time VoIP audio traffic utilizes UDP instead of TCP.</span>
+                        <span class="lang-cn">解释为什么实时 VoIP 音频流量使用 UDP 而不是 TCP。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">UDP avoids retransmission delays, prioritizing speed over absolute integrity.</span>
+                        <span class="lang-cn">UDP 避免了重传延迟，在实时速度上优先于绝对包完整性。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">UDP guarantees that every audio packet arrives in order without loss.</span>
+                        <span class="lang-cn">UDP 保证每个音频数据包按顺序无丢失到达。</span>
+                    </label>
+                </div>
+                <!-- Q5 (from Set B MCQ 31) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Describe the hierarchical structure of the Domain Name System (DNS).</span>
+                        <span class="lang-cn">描述域名系统 (DNS) 的分层结构。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">It utilizes a single centralized flat file stored at a root location.</span>
+                        <span class="lang-cn">它使用存储在根位置的单个中央扁平文件。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">It utilizes root, top-level domain (TLD), and authoritative servers.</span>
+                        <span class="lang-cn">它利用根服务器、顶级域名 (TLD) 服务器和权威名称服务器。</span>
+                    </label>
+                </div>
+                <!-- Q6 (from Set B MCQ 32) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">Identify which protocol is used by email clients to retrieve messages from a mail server.</span>
+                        <span class="lang-cn">识别电子邮件客户端用于从邮件服务器接收（拉取）邮件的协议。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">POP3 / IMAP</span>
+                        <span class="lang-cn">POP3 / IMAP</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">SMTP</span>
+                        <span class="lang-cn">SMTP</span>
+                    </label>
+                </div>
+                <!-- Q7 (from Set B MCQ 33) -->
+                <div class='quiz-q'>
+                    <p><b>7. 
+                        <span class="lang-en">What is the default TCP port number used by unsecure HTTP web traffic?</span>
+                        <span class="lang-cn">非安全的 HTTP 网页流量使用的默认 TCP 端口号是多少？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q6' value='0'>
+                        <span class="lang-en">80</span>
+                        <span class="lang-cn">80</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q6' value='1'>
+                        <span class="lang-en">443</span>
+                        <span class="lang-cn">443</span>
+                    </label>
+                </div>
+                <!-- Q8 (from Set B MCQ 34) -->
+                <div class='quiz-q'>
+                    <p><b>8. 
+                        <span class="lang-en">Contrast the difference between TCP and UDP transport protocols.</span>
+                        <span class="lang-cn">对比 TCP 和 UDP 传输层协议的区别。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q7' value='0'>
+                        <span class="lang-en">TCP is connectionless and fast, whereas UDP is connection-oriented.</span>
+                        <span class="lang-cn">TCP 是无连接且快速的，而 UDP 是面向连接的。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q7' value='1'>
+                        <span class="lang-en">TCP is connection-oriented and reliable, while UDP is connectionless.</span>
+                        <span class="lang-cn">TCP 是面向连接的且可靠的，而 UDP 是无连接的。</span>
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the protocol on the left with its default TCP port on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的协议与右侧的默认 TCP 端口进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="http">HTTP</div>
+                    <div class="match-btn match-term" data-key="https">HTTPS</div>
+                    <div class="match-btn match-term" data-key="smtp">SMTP</div>
+                    <div class="match-btn match-term" data-key="imap">IMAP</div>
+                    <div class="match-btn match-term" data-key="pop3">POP3</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="pop3">Port 110</div>
+                    <div class="match-btn match-def" data-key="http">Port 80</div>
+                    <div class="match-btn match-def" data-key="smtp">Port 25</div>
+                    <div class="match-btn match-def" data-key="imap">Port 143</div>
+                    <div class="match-btn match-def" data-key="https">Port 443</div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 0) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 1) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 1) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 0) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 1) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 0) score++;
+
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if (q6 && parseInt(q6.value) === 0) score++;
+
+            const q7 = document.querySelector('input[name="q7"]:checked');
+            if (q7 && parseInt(q7.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 8</span>
+                <span class="lang-cn">得分：${score} / 8</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

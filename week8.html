@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8: Data Communications Fundamentals (Part 2) - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 8: Data Communications Fundamentals (Part 2)</span>
+            <span class="lang-cn">第 8 周：数据通信基础（第二部分）</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. Asynchronous vs. Synchronous Transmissions (5.3)</h3>
+                    <ul>
+                        <li><strong>Asynchronous:</strong> Data is sent character-by-character. Start (0) and stop (1) framing bits synchronize the receiver for each character. Simple and cheap, but incurs 20% or more overhead.</li>
+                        <li><strong>Synchronous:</strong> Data is sent in continuous blocks (frames). Clock synchronization is embedded in the line signal or provided on a separate clock line. Highly efficient for large data transfers.</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. Error Detection Methods (5.4)</h3>
+                    <ul>
+                        <li><strong>Parity Check:</strong> Appends a single bit to ensure total count of 1-bits is even (Even Parity) or odd (Odd Parity). Simple, but fails to detect double bit errors.</li>
+                        <li><strong>Cyclic Redundancy Check (CRC):</strong> Sender divides the binary frame by a predetermined generator polynomial. The remainder is appended as the Checksum (FCS). The receiver divides the frame by the same polynomial; if the remainder is non-zero, an error occurred. Highly reliable.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. 异步与同步传输 (5.3)</h3>
+                    <ul>
+                        <li><strong>异步传输 (Asynchronous)：</strong>数据按字符逐个发送。通过起始位 (0) 和停止位 (1) 在每个字符传输时进行同步。简单且便宜，但会产生 20% 或更多的控制开销。</li>
+                        <li><strong>同步传输 (Synchronous)：</strong>数据以连续块（帧）的形式发送。时钟同步信息直接嵌入在传输信号编码中，或通过专门的时钟线路提供。对于大数据量传输非常高效。</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. 差错检测方法 (5.4)</h3>
+                    <ul>
+                        <li><strong>奇偶校验 (Parity Check)：</strong>附加一个比特，确保 1 的总数为偶数（偶校验）或奇数（奇校验）。简单但无法检测到偶数个比特同时翻转的错码。</li>
+                        <li><strong>循环冗余校验 (CRC)：</strong>发送方将二进制帧除以预先确定的生成除数多项式。余数被作为帧校验序列 (FCS) 附加。接收方将整帧除以相同的多项式，如果余数不为零，则发生差错。高度可靠，在局域网等物理链路层被广泛使用。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: CRC Validation -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Cyclic Redundancy Check (CRC) Validation</span>
+                <span class="lang-cn">概念可视化：循环冗余校验 (CRC) 验证</span>
+            </h2>
+            <div class="lang-en"><p>This diagram shows how a sender appends a CRC remainder (FCS) to the data packet. The packet travels over the wire where it is validated at the receiver using polynomial division.</p></div>
+            <div class="lang-cn"><p>此图显示了发送方如何将 CRC 余数 (FCS) 附加到数据包中。数据包通过导线传输，并在接收端使用多项式除法进行验证。</p></div>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="220" max-width="600" viewbox="0 0 600 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Sender Node -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="30" y="80"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="80" y="110" text-anchor="middle">Sender</text>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="80" y="150" text-anchor="middle">Data + CRC</text>
+                    
+                    <!-- Receiver Node -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="470" y="80"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="520" y="110" text-anchor="middle">Receiver</text>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="520" y="150" text-anchor="middle">Check FCS</text>
+                    
+                    <!-- Line -->
+                    <path d="M 130 105 L 470 105" fill="none" stroke="#000000" stroke-width="3" id="wirePath"></path>
+                    
+                    <!-- Packet Pulse -->
+                    <circle fill="#D81B60" r="10">
+                        <animateMotion dur="3.5s" repeatCount="indefinite" path="M 130 105 L 470 105"></animateMotion>
+                    </circle>
+                    
+                    <!-- Division Box representation -->
+                    <rect fill="rgba(255,255,255,0.7)" stroke="#000" height="40" width="80" x="260" y="30"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="300" y="55" text-anchor="middle">Link Medium</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Odd vs Even Parity:</strong> In even parity, if the data is <code>1010000</code> (two 1-bits), the parity bit is <code>0</code>. If the data is <code>1011000</code> (three 1-bits), the parity bit must be <code>1</code> to make the total count of 1-bits even (four).</li>
+                <li><strong>CRC Polynomial Division:</strong> CRC arithmetic uses modulo-2 division, which is mathematically implemented using XOR operations instead of standard subtraction.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>奇偶校验：</strong>在偶校验中，如果数据是 <code>1010000</code>（两个 1），则校验位为 <code>0</code>。如果数据是 <code>1011000</code>（三个 1），则校验位必须为 <code>1</code>，使 1 的总数变为偶数（四个）。</li>
+                <li><strong>CRC 多项式除法：</strong>CRC 算术使用模 2 除法，它在数学上使用异或 (XOR) 操作而不是标准的减法来实现。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: CRC Manual Div -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Modulo-2 CRC Calculation Step-by-Step</span>
+                    <span class="lang-cn">练习 1：模 2 CRC 分步计算过程</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to calculate:</b></p>
+                    <ol>
+                        <li>Determine the divisor length: Generator divisor polynomial is <code>1101</code> (4 bits). Thus, the Frame Check Sequence (FCS) will be 3 bits (divisor length - 1).</li>
+                        <li>Pad three zeros to the end of the data payload: Data <code>101000</code> becomes <code>101000000</code>.</li>
+                        <li>Perform modulo-2 division (using XOR operations where same bits yield 0 and different bits yield 1).</li>
+                        <li>Write down the remainder (3 bits). This remainder is the FCS.</li>
+                        <li>Append the FCS to the original data payload to create the final transmitted frame.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>计算步骤：</b></p>
+                    <ol>
+                        <li>确定校验位长度：生成除数多项式为 <code>1101</code>（4位）。因此，帧校验序列 (FCS) 长度为 3位（除数长度 - 1）。</li>
+                        <li>在数据有效载荷末尾填充三个零：数据 <code>101000</code> 变为 <code>101000000</code>。</li>
+                        <li>执行模 2 除法（利用 XOR 异或运算：相同比特结果为 0，不同比特结果为 1）。</li>
+                        <li>得出最终的余数（3位）。该余数即为 FCS 校验和。</li>
+                        <li>将 FCS 校验和附加在原始数据末尾，即为最终发送的数据帧。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w8c0')">
+                    <span class="lang-en">Show Modulo-2 Div Steps</span>
+                    <span class="lang-cn">显示模 2 异或除法步骤</span>
+                </button>
+                <div class='code-editor' id='code-ans-w8c0' style='display:none;'>[Modulo-2 Division Details]:
+Data: 101000 -> Padded: 101000000
+Divisor: 1101
+
+          101110 (Quotient)
+       -------------
+1101 |  101000000
+        1101
+        ----
+        01110   (XOR: 1010 XOR 1101 = 0111, bring down 0)
+         1101
+         ----
+         001100 (XOR: 1110 XOR 1101 = 0011, bring down 0)
+           1101
+           ----
+           000100 (XOR: 0110 XOR 0000 = 0110, bring down 0 -> wait: 1100 XOR 1101 = 0001, bring down 0)
+             0000 (Divisor is larger than remainder)
+             ----
+             001000 (bring down next 0)
+               1101
+               ----
+               0101 (Final Remainder)
+
+Result: The 3-bit CRC FCS checksum is 101. Packet sent is 101000101.</div>
+            </div>
+
+            <!-- Exercise 2: Switch Port Errors -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Analyzing Port CRC Errors in Cisco IOS</span>
+                    <span class="lang-cn">练习 2：分析 Cisco IOS 端口中的 CRC 错误</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>In Packet Tracer, double click the switch and open the <b>CLI</b>.</li>
+                        <li>Type <code>enable</code> to enter privileged mode.</li>
+                        <li>Run the command <code>show interface fastEthernet 0/1</code>.</li>
+                        <li>Inspect the output lines. Look for the "input errors" counter and the "CRC" count.</li>
+                        <li>If the CRC count is high, check: cable length (must be &lt; 100m), physical interface pin conditions, or speed/duplex mismatch between the switch and the connected client PC.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>在 Packet Tracer 中，双击交换机并打开 <b>CLI</b>。</li>
+                        <li>输入 <code>enable</code> 进入特权模式。</li>
+                        <li>运行命令 <code>show interface fastEthernet 0/1</code>。</li>
+                        <li>检查输出行。查找 "input errors"（输入错误）计数器和 "CRC" 计数。</li>
+                        <li>如果 CRC 错误计数很高，排查：电缆长度（必须小于 100 米）、物理接口引脚状况，或交换机与连接的 PC 之间的速度/双工不匹配。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w8c1')">
+                    <span class="lang-en">Show IOS Command Result</span>
+                    <span class="lang-cn">显示 IOS 命令结果</span>
+                </button>
+                <div class='code-editor' id='code-ans-w8c1' style='display:none;'>Switch# show interface fastEthernet 0/1
+FastEthernet0/1 is up, line protocol is up (connected)
+     ...
+     341 input errors, 312 CRC, 0 frame, 0 overrun, 0 ignored
+     0 output errors, 0 collisions, 0 interface resets
+
+[CRC Diagnostic Summary]:
+High CRC errors indicate electrical packet corruption. Common solutions:
+1. Replace copper twisted-pair cable.
+2. Separate copper cables from electromagnetic interference sources (e.g. power lines).
+3. Ensure both link sides are set to identical speed and duplex settings.</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 (from Set A MCQ 19) -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Explain synchronous transmission characteristics.</span>
+                        <span class="lang-cn">解释同步传输的特征。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">A. Blocks of data are transmitted in a continuous stream with clock synchronization.</span>
+                        <span class="lang-cn">A. 数据块在包含时钟同步信息的连续流中进行传输。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">B. Start and stop bits are inserted around each character.</span>
+                        <span class="lang-cn">B. 在每个字符周围插入起始位和结束位。</span>
+                    </label>
+                </div>
+                <!-- Q2 (from Set A MCQ 20) -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Describe asynchronous transmission characteristics.</span>
+                        <span class="lang-cn">描述异步传输的特征。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">A. Continuous block stream without control framing.</span>
+                        <span class="lang-cn">A. 无控制帧边界的连续数据块流。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">B. Start and stop bits are inserted around each character.</span>
+                        <span class="lang-cn">B. 在每个字符周围插入起始位和结束位。</span>
+                    </label>
+                </div>
+                <!-- Q3 (from Set A MCQ 21) -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Explain parity check error detection limitations.</span>
+                        <span class="lang-cn">解释奇偶校验的检错局限性。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">A. It cannot detect an even number of bit errors.</span>
+                        <span class="lang-cn">A. 无法检测到偶数个比特产生的错误。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">B. It cannot detect an odd number of bit errors.</span>
+                        <span class="lang-cn">B. 无法检测到奇数个比特产生的错误。</span>
+                    </label>
+                </div>
+                <!-- Q4 (from Set A MCQ 22) -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Identify the mathematical operation used in CRC error checking.</span>
+                        <span class="lang-cn">识别 CRC 差错检验中所使用的数学运算。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">A. Modulo-2 multiplication.</span>
+                        <span class="lang-cn">A. 模 2 乘法。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">B. Modulo-2 division.</span>
+                        <span class="lang-cn">B. 模 2 除法。</span>
+                    </label>
+                </div>
+                <!-- Q5 (from Set B MCQ 20) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Describe a disadvantage of the simple parity check method.</span>
+                        <span class="lang-cn">描述简单奇偶校验方法的一个缺点。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">A. It has a high undetected error rate for burst errors.</span>
+                        <span class="lang-cn">A. 对突发错误（多个比特同时改变）的漏检率较高。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">B. It requires very slow compute times.</span>
+                        <span class="lang-cn">B. 需要非常缓慢的计算处理时间。</span>
+                    </label>
+                </div>
+                <!-- Q6 (from Set B MCQ 21) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">Explain the error detection capability of CRC check.</span>
+                        <span class="lang-cn">解释 CRC 校验的差错检测能力。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">A. It is highly reliable at detecting multi-bit burst errors.</span>
+                        <span class="lang-cn">A. 在检测多位突发性差错时具有极高的可靠性。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">B. It is only capable of detecting single-bit errors.</span>
+                        <span class="lang-cn">B. 仅有能力检测单比特错误。</span>
+                    </label>
+                </div>
+                <!-- Q7 (from Set B MCQ 22) -->
+                <div class='quiz-q'>
+                    <p><b>7. 
+                        <span class="lang-en">What does the FCS represent in a Cyclic Redundancy Check?</span>
+                        <span class="lang-cn">在循环冗余校验 (CRC) 中，FCS 代表什么？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q6' value='0'>
+                        <span class="lang-en">A. The quotient of the binary division.</span>
+                        <span class="lang-cn">A. 二进制除法运算得到的商。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q6' value='1'>
+                        <span class="lang-en">B. The remainder of the modulo-2 division appended to the frame.</span>
+                        <span class="lang-cn">B. 附加在帧尾的模 2 除法运算余数。</span>
+                    </label>
+                </div>
+                <!-- Q8 (from Original Q4) -->
+                <div class='quiz-q'>
+                    <p><b>8. 
+                        <span class="lang-en">If a switch port registers high CRC errors, what is the most likely cause?</span>
+                        <span class="lang-cn">如果交换机端口显示高 CRC 错误，最可能的原因是什么？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q7' value='0'>
+                        <span class="lang-en">A. The switch CPU usage is too high.</span>
+                        <span class="lang-cn">A. 交换机 CPU 使用率过高。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q7' value='1'>
+                        <span class="lang-en">B. Physical cable damage or electromagnetic interference on the link.</span>
+                        <span class="lang-cn">B. 物理电缆损坏或链路存在电磁干扰。</span>
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the transmission concept on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的传输概念与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="parity">Even Parity</div>
+                    <div class="match-btn match-term" data-key="crc">CRC Checksum</div>
+                    <div class="match-btn match-term" data-key="async">Start/Stop Bits</div>
+                    <div class="match-btn match-term" data-key="sync">Synchronous Frame</div>
+                    <div class="match-btn match-term" data-key="xor">XOR Operator</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="crc">
+                        <span class="lang-en">Modulo-2 division remainder appended to the frame for error checking</span>
+                        <span class="lang-cn">用于检错而附加到数据帧末尾的模 2 除法余数</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="sync">
+                        <span class="lang-en">Large block of data sent with embedded clock synchronization</span>
+                        <span class="lang-cn">带有嵌入式时钟同步信息、整块进行传输的数据帧</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="parity">
+                        <span class="lang-en">Appends a single bit to ensure the total count of binary 1s is even</span>
+                        <span class="lang-cn">添加单个校验位以使二进制数据中 1 的总数变为偶数</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="xor">
+                        <span class="lang-en">Logical operation used in modulo-2 division where different bits yield 1</span>
+                        <span class="lang-cn">模 2 除法中使用的逻辑运算，其中相异比特结果为 1</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="async">
+                        <span class="lang-en">Control framing elements used in asynchronous character-level links</span>
+                        <span class="lang-cn">在异步字符级传输链路中用于定位边沿的控制帧边界位</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 0) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 1) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 1) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 0) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 0) score++;
+
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if (q6 && parseInt(q6.value) === 1) score++;
+
+            const q7 = document.querySelector('input[name="q7"]:checked');
+            if (q7 && parseInt(q7.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 8</span>
+                <span class="lang-cn">得分：${score} / 8</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

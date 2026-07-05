@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 10: Client/Server Computing (Part 1) - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 10: Client/Server Computing (Part 1)</span>
+            <span class="lang-cn">第 10 周：客户机/服务器计算（第一部分）</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'>
+                    <h3>1. Client/Server Architecture (7.1 - 7.2)</h3>
+                    <ul>
+                        <li><strong>Thin Clients:</strong> Do not perform any application logic processing locally. They only run user interface display services, offloading all calculation/data processing to the remote server (e.g. web browser based systems).</li>
+                        <li><strong>Thick Clients:</strong> Execute significant application processing logic locally on the client machine itself. They rely on the server mainly for data storage and transaction management (e.g. desktop software like Cisco Packet Tracer, PC games).</li>
+                        <li><strong>2-Tier vs 3-Tier:</strong> 2-Tier connects client directly to the database. 3-Tier introduces a middle Application/Middleware Tier between the presentation client and database server, improving security, scalability, and flexibility.</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. Middleware Functions (7.3)</h3>
+                    <p>Middleware is specialized software that connects heterogeneous client and server systems, enabling them to communicate, share data, and interoperate seamlessly. It shields applications from transport details and platform differences (e.g., RPC, Message Queues).</p>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'>
+                    <h3>1. 客户机/服务器架构 (7.1 - 7.2)</h3>
+                    <ul>
+                        <li><strong>瘦客户端 (Thin Client)：</strong>本地不执行任何应用业务逻辑。它们只运行用户界面显示，将所有计算、数据处理任务卸载到远端服务器（例如基于网页浏览器的系统）。</li>
+                        <li><strong>胖客户端 (Thick Client)：</strong>在客户端机器本地执行大量的应用业务逻辑。它们主要依靠服务器进行数据存储和事务管理（例如 Cisco Packet Tracer 软件、大型单机/网络游戏）。</li>
+                        <li><strong>双层与三层架构：</strong>双层架构将客户端直接连接到数据库。三层架构在表示客户端与数据库服务器之间引入了一个中间件（应用服务器）层，提高了安全性、可扩展性和系统灵活性。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. 中间件作用 (7.3)</h3>
+                    <p>中间件是位于客户端和服务器之间的专用软件，它能够连接异构系统，使它们能无缝地通信、共享数据并协同工作。它对开发者屏蔽了低层网络传输细节和不同操作系统的兼容性差异（如 RPC、消息队列）。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: 3-Tier Flow -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: 3-Tier Client/Server Architecture</span>
+                <span class="lang-cn">概念可视化：三层客户机/服务器架构</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Client Tier -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="30" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="80" y="130" text-anchor="middle">Client Tier</text>
+                    
+                    <!-- Application Middleware -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="70" rx="10" width="120" x="240" y="90"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="300" y="125" text-anchor="middle">Middleware</text>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="300" y="145" text-anchor="middle">(App Server)</text>
+                    
+                    <!-- Database Tier -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="470" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="520" y="130" text-anchor="middle">Database Tier</text>
+                    
+                    <!-- Flow Paths -->
+                    <path d="M 130 115 L 240 115" fill="none" stroke="#D81B60" stroke-width="3" id="req1"></path>
+                    <path d="M 360 115 L 470 115" fill="none" stroke="#D81B60" stroke-width="3" id="req2"></path>
+                    <path d="M 470 135 L 360 135" fill="none" stroke="#000000" stroke-width="3" id="res2"></path>
+                    <path d="M 240 135 L 130 135" fill="none" stroke="#000000" stroke-width="3" id="res1"></path>
+                    
+                    <!-- Pulse animations -->
+                    <circle fill="#D81B60" r="6">
+                        <animateMotion dur="4s" repeatCount="indefinite" path="M 130 115 L 240 115 M 360 115 L 470 115"></animateMotion>
+                    </circle>
+                    <circle fill="#000000" r="6">
+                        <animateMotion dur="4s" repeatCount="indefinite" path="M 470 135 L 360 135 M 240 135 L 130 135"></animateMotion>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Thick vs. Thin Client tradeoffs:</strong> Thick clients provide a richer, faster local UI experience because they execute code locally, but they are harder to maintain because updates must be installed on every device. Thin clients are easy to update centrally but rely heavily on high-speed network connectivity.</li>
+                <li><strong>RPC Middleware:</strong> Remote Procedure Call (RPC) middleware makes a call to a function on a remote server look identical to a local function call, hiding the networking details from developers.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>胖客户端与瘦客户端权衡：</strong>胖客户端由于在本地执行代码，提供了更丰富、更快的本地 UI 体验，但由于更新必须安装在每个设备上，因此更难维护。瘦客户端易于进行集中更新，但高度依赖高速网络连接。</li>
+                <li><strong>RPC 中间件：</strong>远程过程调用 (RPC) 中间件使对远程服务器上函数的调用看起来与本地函数调用完全相同，从而对开发人员隐藏了网络细节。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Cisco Packet Tracer Topology -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: 3-Tier Network Topology Setup in Cisco Packet Tracer</span>
+                    <span class="lang-cn">练习 1：Cisco Packet Tracer 中的三层网络拓扑配置</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to configure:</b></p>
+                    <ol>
+                        <li>In Packet Tracer, drag a **3560 Layer 3 Multilayer Switch**. Connect a Client PC, an App Server, and a DB Server to it using Straight-Through cables.</li>
+                        <li>Configure VLANs on the Layer 3 Switch:
+                            <pre class="code-editor">Switch# configure terminal
+Switch(config)# vlan 10
+Switch(config-vlan)# name Client-VLAN
+Switch(config-vlan)# vlan 20
+Switch(config-vlan)# name App-VLAN
+Switch(config-vlan)# vlan 30
+Switch(config-vlan)# name DB-VLAN</pre>
+                        </li>
+                        <li>Assign interfaces to respective VLANs:
+                            <pre class="code-editor">Switch(config)# interface fastEthernet 0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+Switch(config-if)# interface fastEthernet 0/2
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 20
+Switch(config-if)# interface fastEthernet 0/3
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 30</pre>
+                        </li>
+                        <li>Enable IP Routing and configure Switched Virtual Interfaces (SVIs) as default gateways:
+                            <pre class="code-editor">Switch(config)# ip routing
+Switch(config)# interface vlan 10
+Switch(config-if)# ip address 192.168.10.1 255.255.255.0
+Switch(config)# interface vlan 20
+Switch(config-if)# ip address 192.168.20.1 255.255.255.0
+Switch(config)# interface vlan 30
+Switch(config-if)# ip address 192.168.30.1 255.255.255.0</pre>
+                        </li>
+                        <li>Assign IP addresses to hosts (e.g. PC: `192.168.10.10` gateway `192.168.10.1`). Verify you can ping across VLANs.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>配置步骤：</b></p>
+                    <ol>
+                        <li>在 Packet Tracer 中，拖入一个 **3560 三层多层交换机**。使用直通线将客户端 PC、应用服务器和数据库服务器连接到该交换机。</li>
+                        <li>在三层交换机上配置 VLAN：
+                            <pre class="code-editor">Switch# configure terminal
+Switch(config)# vlan 10
+Switch(config-vlan)# name Client-VLAN
+Switch(config-vlan)# vlan 20
+Switch(config-vlan)# name App-VLAN
+Switch(config-vlan)# vlan 30
+Switch(config-vlan)# name DB-VLAN</pre>
+                        </li>
+                        <li>将物理接口分配给相应的 VLAN：
+                            <pre class="code-editor">Switch(config)# interface fastEthernet 0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+Switch(config-if)# interface fastEthernet 0/2
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 20
+Switch(config-if)# interface fastEthernet 0/3
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 30</pre>
+                        </li>
+                        <li>启用 IP 路由功能并配置交换虚拟接口 (SVI) 作为默认网关：
+                            <pre class="code-editor">Switch(config)# ip routing
+Switch(config)# interface vlan 10
+Switch(config-if)# ip address 192.168.10.1 255.255.255.0
+Switch(config)# interface vlan 20
+Switch(config-if)# ip address 192.168.20.1 255.255.255.0
+Switch(config)# interface vlan 30
+Switch(config-if)# ip address 192.168.30.1 255.255.255.0</pre>
+                        </li>
+                        <li>为各主机配置静态 IP 地址（例如 PC: `192.168.10.10` 网关 `192.168.10.1`）。验证跨 VLAN 的 ping 是否通畅。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w10c0')">
+                    <span class="lang-en">Show Routing Table Command</span>
+                    <span class="lang-cn">显示路由表验证命令</span>
+                </button>
+                <div class='code-editor' id='code-ans-w10c0' style='display:none;'>Switch# show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       ...
+Gateway of last resort is not set
+
+C    192.168.10.0/24 is directly connected, Vlan10
+C    192.168.20.0/24 is directly connected, Vlan20
+C    192.168.30.0/24 is directly connected, Vlan30</div>
+            </div>
+
+            <!-- Exercise 2: Wireshark Connection Ports -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Capture and Analyze Database Connection Ports</span>
+                    <span class="lang-cn">练习 2：捕获和分析数据库连接端口</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to analyze:</b></p>
+                    <ol>
+                        <li>On a host client connected to a MySQL database, open **Wireshark**. Select your active interface and click start.</li>
+                        <li>Run your application or script that connects to the database and submits a query (e.g. `SELECT * FROM employees;`).</li>
+                        <li>Go back to Wireshark, click stop.</li>
+                        <li>In the display filter, enter: <code>tcp.port == 3306</code>.</li>
+                        <li>Select one packet, expand the **Transmission Control Protocol** header in the packet details panel, and note the Source Port and Destination Port.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>分析步骤：</b></p>
+                    <ol>
+                        <li>在连接到 MySQL 数据库的主机客户端上打开 **Wireshark**。选择您的活动物理接口，然后点击开始。</li>
+                        <li>运行连接至数据库并提交查询的应用程序或脚本（例如 `SELECT * FROM employees;`）。</li>
+                        <li>返回 Wireshark，点击停止。</li>
+                        <li>在显示过滤器中输入： <code>tcp.port == 3306</code>。</li>
+                        <li>选择任意一个数据包，在数据包详细信息面板中展开 **Transmission Control Protocol**（传输控制协议）头部，记录源端口与目的端口。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w10c1')">
+                    <span class="lang-en">Show Wireshark Filter Syntax</span>
+                    <span class="lang-cn">显示 Wireshark 过滤语法</span>
+                </button>
+                <div class='code-editor' id='code-ans-w10c1' style='display:none;'>[Database Connection Ports captured in Wireshark]:
+- MySQL standard port: TCP 3306
+- Microsoft SQL Server standard port: TCP 1433
+- PostgreSQL standard port: TCP 5432
+
+Wireshark Display Filter: tcp.port == 3306
+Packet Details:
+Transmission Control Protocol, Src Port: 51234, Dst Port: 3306
+MySQL Protocol:
+  Request Command Query: SELECT * FROM customers;</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 (from Set A MCQ 23) -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">What does an IPv4 address represent?</span>
+                        <span class="lang-cn">一个 IPv4 地址代表什么？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">A. A 32-bit unique identifier for a host network interface card.</span>
+                        <span class="lang-cn">A. 主机网络接口卡（网卡）的 32 位唯一标识符。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">B. A physical MAC address encoded by the hardware vendor.</span>
+                        <span class="lang-cn">B. 由硬件厂商编码的物理 MAC 地址。</span>
+                    </label>
+                </div>
+                <!-- Q2 (from Set A MCQ 24) -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Describe routing in data networks.</span>
+                        <span class="lang-cn">描述数据网络中的路由。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">A. Assigning hostnames to clients on a LAN.</span>
+                        <span class="lang-cn">A. 为局域网上的客户端分配主机名。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">B. Forwarding packets towards their destination based on IP addresses.</span>
+                        <span class="lang-cn">B. 根据 IP 地址将数据包转发到其目的地。</span>
+                    </label>
+                </div>
+                <!-- Q3 (from Set A MCQ 25) -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Identify which device connects two different networks and makes forwarding decisions.</span>
+                        <span class="lang-cn">识别哪种设备连接两个不同的网络并做出转发决策。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">A. Router</span>
+                        <span class="lang-cn">A. 路由器 (Router)</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">B. Repeater</span>
+                        <span class="lang-cn">B. 中继器 (Repeater)</span>
+                    </label>
+                </div>
+                <!-- Q4 (from Set A MCQ 26) -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Explain the role of a default gateway in host IP settings.</span>
+                        <span class="lang-cn">解释主机 IP 设置中默认网关的作用。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">A. It is used to query DNS domain mappings.</span>
+                        <span class="lang-cn">A. 用于查询 DNS 域名映射。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">B. The address of the local router interface to send packets to other networks.</span>
+                        <span class="lang-cn">B. 本地路由器接口的地址，用于将数据包发送到其他外部网络。</span>
+                    </label>
+                </div>
+                <!-- Q5 (from Set B MCQ 23) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Describe a key difference between Classless and Classful IP addressing.</span>
+                        <span class="lang-cn">描述无类与有类 IP 地址分配之间的一个关键区别。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">A. Classless uses variable length CIDR notation instead of fixed classes.</span>
+                        <span class="lang-cn">A. 无类使用可变长度的 CIDR 表示法，而不是固定的 A/B/C 类。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">B. Classful addressing supports larger routing tables.</span>
+                        <span class="lang-cn">B. 有类寻址支持更大的路由表。</span>
+                    </label>
+                </div>
+                <!-- Q6 (from Set B MCQ 24) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">Identify the primary function of a network router.</span>
+                        <span class="lang-cn">识别网络路由器的主要功能。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">A. Forwarding packets across network boundaries.</span>
+                        <span class="lang-cn">A. 跨越网络边界转发数据包。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">B. Filtering physical MAC addresses on a single switch.</span>
+                        <span class="lang-cn">B. 在单个交换机上过滤物理 MAC 地址。</span>
+                    </label>
+                </div>
+                <!-- Q7 (from Set B MCQ 25) -->
+                <div class='quiz-q'>
+                    <p><b>7. 
+                        <span class="lang-en">Explain a key benefit of dynamic routing protocols over static routing.</span>
+                        <span class="lang-cn">解释动态路由协议相比于静态路由的一个核心优势。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q6' value='0'>
+                        <span class="lang-en">A. It takes less router configuration effort initially.</span>
+                        <span class="lang-cn">A. 初始需要的路由器配置工作量更少。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q6' value='1'>
+                        <span class="lang-en">B. Automatically adapt to network topology changes.</span>
+                        <span class="lang-cn">B. 能够自动适应网络拓扑结构的变化。</span>
+                    </label>
+                </div>
+                <!-- Q8 (from Set B MCQ 26) -->
+                <div class='quiz-q'>
+                    <p><b>8. 
+                        <span class="lang-en">Compare static routing and dynamic routing.</span>
+                        <span class="lang-cn">对比静态路由与动态路由。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q7' value='0'>
+                        <span class="lang-en">A. Static is manually configured, while dynamic uses protocol exchanges.</span>
+                        <span class="lang-cn">A. 静态是手动配置的，而动态利用路由协议自动交换信息。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q7' value='1'>
+                        <span class="lang-en">B. Static routing requires constant bandwidth consumption.</span>
+                        <span class="lang-cn">B. 静态路由需要持续消耗链路带宽。</span>
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the IP/Routing term on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的 IP/路由术语与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="ipv4">IPv4 Address</div>
+                    <div class="match-btn match-term" data-key="router">Router</div>
+                    <div class="match-btn match-term" data-key="defaultgw">Default Gateway</div>
+                    <div class="match-btn match-term" data-key="dynamic">Dynamic Routing</div>
+                    <div class="match-btn match-term" data-key="static">Static Routing</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="defaultgw">
+                        <span class="lang-en">Local router interface address to send out-of-subnet packets</span>
+                        <span class="lang-cn">发送跨越子网数据包时所指向的本地路由器接口 IP 地址</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="ipv4">
+                        <span class="lang-en">32-bit unique logical identifier for a host network card interface</span>
+                        <span class="lang-cn">主机网卡接口的 32 位唯一逻辑标识符</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="static">
+                        <span class="lang-en">Manually configured path entries in the router routing table</span>
+                        <span class="lang-cn">由管理员在路由器路由表中手动配置的路径条目</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="router">
+                        <span class="lang-en">Layer 3 intermediate system that forwards packets between networks</span>
+                        <span class="lang-cn">在不同网络之间转发数据包的三层中间网络设备</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="dynamic">
+                        <span class="lang-en">Path discovery using protocol exchanges to adapt to changes</span>
+                        <span class="lang-cn">使用协议交换自动发现路径以适应拓扑改变</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+
+        <!-- Structured Questions Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Review Questions</span>
+                <span class="lang-cn">复习问答题</span>
+            </h2>
+            <div class='step'>
+                <p><b>Q1. Describe the functions of the Physical layer and the Data Link layer in the OSI reference model.</b></p>
+                <button class="btn" onclick="showCodeAns('w10sq1')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w10sq1' style='display:none;'>- Physical Layer:
+  Handles the transmission of raw, unstructured bits over a physical communication medium. Defines connector shapes, pin configurations, voltage levels, and wave properties.
+- Data Link Layer:
+  Provides reliable node-to-node frame delivery. Handles framing, physical addressing (MAC), flow control, and basic error detection.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q2. Describe the role and key functions of the Transport layer in the OSI reference model.</b></p>
+                <button class="btn" onclick="showCodeAns('w10sq2')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w10sq2' style='display:none;'>- Transport Layer Role:
+  Responsible for process-to-process delivery of the entire message.
+- Key Functions:
+  - Service-point (port) addressing: ensures the message is delivered to the correct application/process on the host.
+  - Segmentation and reassembly: divides the message into segments at the sender, and reassembles them at the receiver using sequence numbers.
+  - Connection control: establishes connection-oriented (TCP) or connectionless (UDP) communications.
+  - Flow control & Error control: guarantees reliability and prevents receiver buffer overflow.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q3. Explain the layer interactions (Application, Transport, Network) and the processes of encapsulation/decapsulation during web browsing.</b></p>
+                <button class="btn" onclick="showCodeAns('w10sq3')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w10sq3' style='display:none;'>- Layer Interactions:
+  - Application Layer: Browser generates an HTTP/HTTPS GET request to ask for the webpage.
+  - Transport Layer: TCP performs a three-way handshake to establish a reliable connection, segments the HTTP request, and adds source/destination port numbers (e.g., port 80/443).
+  - Network Layer: IP encapsulates the TCP segment into an IP packet, adding source/destination logical IP addresses to route it.
+- Encapsulation & Decapsulation:
+  - Encapsulation (Sender side): As data moves down, each layer adds headers (and trailers at Data Link) containing control information (creating Segment -> Packet -> Frame).
+  - Decapsulation (Receiver side): As signals move up, each layer strips off its corresponding headers, checks for errors/routing, and passes the payload upward.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 0) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 1) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 1) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 0) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 0) score++;
+
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if (q6 && parseInt(q6.value) === 1) score++;
+
+            const q7 = document.querySelector('input[name="q7"]:checked');
+            if (q7 && parseInt(q7.value) === 0) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 8</span>
+                <span class="lang-cn">得分：${score} / 8</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

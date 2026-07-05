@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7: Data Communications Fundamentals (Part 1) - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 7: Data Communications Fundamentals (Part 1)</span>
+            <span class="lang-cn">第 7 周：数据通信基础（第一部分）</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'>
+                    <h3>1. Analog vs. Digital Signals (5.1)</h3>
+                    <ul>
+                        <li><strong>Analog Signals:</strong> Continuous waves that vary smoothly and constantly over time (e.g. human voice traveling through air or telephone copper wire).</li>
+                        <li><strong>Digital Signals:</strong> Discrete voltage pulses that represent binary 0s and 1s as sudden changes in level (e.g. square waves representing computer data stored on disk).</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. Serial vs. Parallel Transmission (5.1b)</h3>
+                    <ul>
+                        <li><strong>Serial Transmission:</strong> Bits are sent sequentially, one after another, over a single transmission channel. Slower but cheaper and highly reliable over long distances (e.g., WAN cables, USB).</li>
+                        <li><strong>Parallel Transmission:</strong> Multiple bits are sent simultaneously over separate physical channels. Fast but expensive and susceptible to clock skew over long distances (restricted to short internal bus interfaces).</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. Data Encoding Techniques (5.2)</h3>
+                    <ul>
+                        <li><strong>NRZ-L (Non-Return-to-Zero Level):</strong> Low voltage for 1 and high voltage for 0. Simple but has synchronization issues during long strings of identical bits.</li>
+                        <li><strong>Manchester Encoding:</strong> A transition occurs in the middle of each bit period (low-to-high is 1, high-to-low is 0). Mid-bit transition provides clock synchronization.</li>
+                        <li><strong>Differential Manchester:</strong> Transition in the middle of the bit interval serves as a clock. Transition at the start of the bit interval represents 0, no transition represents 1.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'>
+                    <h3>1. 模拟信号与数字信号 (5.1)</h3>
+                    <ul>
+                        <li><strong>模拟信号 (Analog)：</strong>随时间连续、平滑变化的电磁波（例如人说话的声音在空气或电话铜线中传播的波形）。</li>
+                        <li><strong>数字信号 (Digital)：</strong>代表二进制 0 和 1 的离散电压脉冲，表现为突变的电平（例如计算机存储在磁盘上的数据在芯片中的脉冲表示）。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. 串行传输与并行传输 (5.1b)</h3>
+                    <ul>
+                        <li><strong>串行传输 (Serial)：</strong>比特沿着单条物理传输信道依次排队发送。虽然速度慢但成本低，且在远距离传输中极高可靠（例如广域网电缆、USB）。</li>
+                        <li><strong>并行传输 (Parallel)：</strong>多位比特通过多条物理信道同时发送。虽然速度快但成本昂贵，且由于比特同步偏斜问题，仅限短距离内部总线使用。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. 数据编码技术 (5.2)</h3>
+                    <ul>
+                        <li><strong>NRZ-L（不归零电平）：</strong>高电压表示 0，低电压表示 1。编码简单，但在长串相同比特流下极易丢失时钟同步。</li>
+                        <li><strong>曼彻斯特编码 (Manchester)：</strong>每个比特周期中间强制产生一次电平跳变（从低到高跳变代表 1，从高到低跳变代表 0）。此中间跳变既提供时钟同步，又表示数据。</li>
+                        <li><strong>差分曼彻斯特编码 (Differential Manchester)：</strong>周期中间的跳变仅作时钟。周期起始处有电平跳变表示 0，无跳变表示 1。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Manchester Waveform -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Manchester Encoding Waveform</span>
+                <span class="lang-cn">概念可视化：曼彻斯特编码波形</span>
+            </h2>
+            <div class="lang-en"><p>This diagram represents the binary sequence <code>1, 0, 1, 1</code> encoded into a Manchester waveform. A mid-bit low-to-high transition is 1; high-to-low is 0.</p></div>
+            <div class="lang-cn"><p>此图表示二进制序列 <code>1, 0, 1, 1</code> 被编码为曼彻斯特波形。比特中间从低到高的电平跳变代表 1，从高到低代表 0。</p></div>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Grid Lines -->
+                    <line x1="50" y1="125" x2="550" y2="125" stroke="#CCC" stroke-dasharray="2,2"></line>
+                    <line x1="175" y1="30" x2="175" y2="200" stroke="#CCC" stroke-dasharray="5,5"></line>
+                    <line x1="300" y1="30" x2="300" y2="200" stroke="#CCC" stroke-dasharray="5,5"></line>
+                    <line x1="425" y1="30" x2="425" y2="200" stroke="#CCC" stroke-dasharray="5,5"></line>
+                    
+                    <!-- Binary Labels -->
+                    <text fill="#000000" font-family="Arial" font-size="14" font-weight="bold" x="112" y="50" text-anchor="middle">Bit '1'</text>
+                    <text fill="#000000" font-family="Arial" font-size="14" font-weight="bold" x="237" y="50" text-anchor="middle">Bit '0'</text>
+                    <text fill="#000000" font-family="Arial" font-size="14" font-weight="bold" x="362" y="50" text-anchor="middle">Bit '1'</text>
+                    <text fill="#000000" font-family="Arial" font-size="14" font-weight="bold" x="487" y="50" text-anchor="middle">Bit '1'</text>
+                    
+                    <!-- Waveform Paths -->
+                    <path d="M 50 170 L 112.5 170 L 112.5 80 L 175 80" fill="none" stroke="#D81B60" stroke-width="4"></path>
+                    <path d="M 175 80 L 237.5 80 L 237.5 170 L 300 170" fill="none" stroke="#D81B60" stroke-width="4"></path>
+                    <path d="M 300 170 L 362.5 170 L 362.5 80 L 425 80" fill="none" stroke="#D81B60" stroke-width="4"></path>
+                    <path d="M 425 80 L 425 170 L 487.5 170 L 487.5 80 L 550 80" fill="none" stroke="#D81B60" stroke-width="4"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Self-Clocking Capability:</strong> Manchester encoding is "self-clocking" because the mandatory transition in the middle of each bit interval allows the receiver to continuously sync its clock with the transmitter.</li>
+                <li><strong>Speed/Duplex Mismatch:</strong> In Packet Tracer, if you configure one switch port to <code>speed 100</code> and the opposite port to <code>speed 10</code>, the link will go down. Ensure both sides match!</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>自时钟能力：</strong>曼彻斯特编码具有“自时钟”功能，因为每个比特周期中间强制性的跳变使接收端能够连续地将时钟与发送端同步。</li>
+                <li><strong>速度/双工不匹配：</strong>在 Packet Tracer 中，如果将一个交换机端口配置为 <code>speed 100</code> 且对端配置为 <code>speed 10</code>，链路将断开。确保两端配置一致！</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Encoding Waveforms -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Digital Signal Waveform Drawing Practice</span>
+                    <span class="lang-cn">练习 1：数字信号波形绘制练习</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>Get a piece of grid paper or use an online drawing pad.</li>
+                        <li><b>NRZ-L (01101):</b> Draw a high level for 0, drop to low level for 1, keep low level for 1, rise to high level for 0, and drop to low level for 1.</li>
+                        <li><b>Manchester (01101):</b> For the first bit (0), draw a high-to-low transition. For the second bit (1), draw a low-to-high transition. For the third bit (1), draw low-to-high. For the fourth bit (0), draw high-to-low. For the fifth bit (1), draw low-to-high. Make sure transitions occur exactly at the midpoints of the bit periods.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>准备一张网格纸或使用在线画板。</li>
+                        <li><b>NRZ-L (01101)：</b>对于0画高电平，对于1下降到低电平，保持低电平，对于0上升到高电平，对于1下降到低电平。</li>
+                        <li><b>曼彻斯特 (01101)：</b>第1个比特(0)画一个从高到低的跳变。第2个比特(1)画低到高的跳变。第3个比特(1)画低到高的跳变。第4个比特(0)画高到低的跳变。第5个比特(1)画低到高的跳变。确保跳变发生在比特周期正中间。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w7c0')">
+                    <span class="lang-en">Show Solution Scheme</span>
+                    <span class="lang-cn">显示波形细节</span>
+                </button>
+                <div class='code-editor' id='code-ans-w7c0' style='display:none;'>Sequence: 0, 1, 1, 0, 1
+
+1. NRZ-L Waveform:
+   - Bit 0: High level
+   - Bit 1: Low level
+   - Bit 1: Low level
+   - Bit 0: High level
+   - Bit 1: Low level
+
+2. Manchester Waveform:
+   - Bit 0: Mid-bit transition from High to Low (|_ )
+   - Bit 1: Mid-bit transition from Low to High ( _| )
+   - Bit 1: Mid-bit transition from Low to High ( _| )
+   - Bit 0: Mid-bit transition from High to Low ( |_ )
+   - Bit 1: Mid-bit transition from Low to High ( _| )</div>
+            </div>
+
+            <!-- Exercise 2: Switch Configuration -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Speed and Duplex Configuration in Cisco IOS</span>
+                    <span class="lang-cn">练习 2：Cisco IOS 中的速度和双工配置</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>In Cisco Packet Tracer, connect PC0 to Switch0's FastEthernet 0/1 port using a Copper Straight-Through cable.</li>
+                        <li>Click Switch0 -> go to the <b>CLI</b> tab. Press Enter to activate the prompt.</li>
+                        <li>Enter Global Configuration mode: <code>enable</code> then <code>configure terminal</code>.</li>
+                        <li>Enter interface config mode: <code>interface fastEthernet 0/1</code>.</li>
+                        <li>Force the speed and duplex manually using commands: <code>speed 100</code> and <code>duplex full</code>. Verify port status using <code>show interface fastEthernet 0/1</code>.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>在 Cisco Packet Tracer 中，使用铜直通线将 PC0 连接到 Switch0 的 FastEthernet 0/1 接口。</li>
+                        <li>点击 Switch0 -> 进入 <b>CLI</b>（命令行）选项卡。按回车激活提示符。</li>
+                        <li>进入全局配置模式：输入 <code>enable</code> 然后输入 <code>configure terminal</code>。</li>
+                        <li>进入接口配置模式：输入 <code>interface fastEthernet 0/1</code>。</li>
+                        <li>手动强制设置速度与双工模式：输入 <code>speed 100</code> 和 <code>duplex full</code>。通过命令 <code>show interface fastEthernet 0/1</code> 验证状态。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w7c1')">
+                    <span class="lang-en">Show IOS CLI Output</span>
+                    <span class="lang-cn">显示 IOS 命令输出</span>
+                </button>
+                <div class='code-editor' id='code-ans-w7c1' style='display:none;'>Switch# configure terminal
+Switch(config)# interface fastEthernet 0/1
+Switch(config-if)# speed 100
+Switch(config-if)# duplex full
+Switch(config-if)# end
+
+[Verification command]:
+Switch# show interface fastEthernet 0/1
+FastEthernet0/1 is up, line protocol is up (connected)
+  Full-duplex, 100Mb/s, media type is 10/100BaseTX</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Which encoding scheme uses mid-bit transition for both clock synchronization and data?</span>
+                        <span class="lang-cn">哪种编码方案使用比特周期中间的电平跳变来同时进行时钟同步和数据传输？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">NRZ-L</span>
+                        <span class="lang-cn">NRZ-L</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Manchester Encoding</span>
+                        <span class="lang-cn">曼彻斯特编码</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Describe a key difference between digital and analog signals.</span>
+                        <span class="lang-cn">描述数字信号与模拟信号之间的一个关键区别。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">Analog signals are continuous waves, while digital signals are discrete pulses.</span>
+                        <span class="lang-cn">模拟信号是连续的波形，而数字信号是离散的脉冲。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">Analog signals are only used in fiber-optic connections.</span>
+                        <span class="lang-cn">模拟信号仅用于光纤连接中。</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Which transmission mode sends multiple bits simultaneously over separate physical channels?</span>
+                        <span class="lang-cn">哪种传输模式通过多条独立的物理信道同时发送多位比特？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">Serial Transmission</span>
+                        <span class="lang-cn">串行传输</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">Parallel Transmission</span>
+                        <span class="lang-cn">并行传输 (Parallel Transmission)</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Explain the benefit of self-clocking digital encoding schemes.</span>
+                        <span class="lang-cn">解释自时钟数字编码方案的益处。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">It decreases signal speed.</span>
+                        <span class="lang-cn">它降低信号速度。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">It enables synchronization of transceiver clocks.</span>
+                        <span class="lang-cn">它使收发器时钟同步。</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Describe the main characteristic of serial transmission.</span>
+                        <span class="lang-cn">描述串行传输的主要特征。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">Sending bits sequentially one after another over a single link.</span>
+                        <span class="lang-cn">通过单条链路依次逐位发送比特。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">Sending multiple bytes simultaneously.</span>
+                        <span class="lang-cn">同时发送多个字节。</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">In Manchester encoding, a high-to-low transition represents which binary value?</span>
+                        <span class="lang-cn">在曼彻斯特编码中，从高至低的跳变代表哪种二进制值？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">0</span>
+                        <span class="lang-cn">0</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">1</span>
+                        <span class="lang-cn">1</span>
+                    </label>
+                </div>
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the encoding term on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的编码术语与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="nrzl">NRZ-L</div>
+                    <div class="match-btn match-term" data-key="manchester">Manchester</div>
+                    <div class="match-btn match-term" data-key="diffman">Differential Manchester</div>
+                    <div class="match-btn match-term" data-key="serial">Serial Transmission</div>
+                    <div class="match-btn match-term" data-key="parallel">Parallel Transmission</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="diffman">
+                        <span class="lang-en">Mid-bit transition for clock; transition at start for binary 0</span>
+                        <span class="lang-cn">比特周期中间跳变同步时钟；开始有跳变代表二进制 0</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="serial">
+                        <span class="lang-en">Sending bits sequentially one after another over a single link</span>
+                        <span class="lang-cn">比特沿着单条物理链路依次排队顺序发送</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="nrzl">
+                        <span class="lang-en">Static level encoding without mandatory mid-bit transitions</span>
+                        <span class="lang-cn">静态电平编码，中间无强制电平跳变</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="parallel">
+                        <span class="lang-en">Sending multiple bits simultaneously over separate channels</span>
+                        <span class="lang-cn">多位比特通过多条物理信道同时进行发送</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="manchester">
+                        <span class="lang-en">Mandatory mid-bit transition matches data value (low-to-high is 1)</span>
+                        <span class="lang-cn">比特周期中间强制跳变且对应数据值（低到高跳变代表 1）</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 0) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 1) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 1) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 0) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 0) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 6</span>
+                <span class="lang-cn">得分：${score} / 6</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

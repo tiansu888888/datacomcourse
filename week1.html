@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Introduction (Part 1) - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 1: Introduction (Part 1)</span>
+            <span class="lang-cn">第 1 周：引言（第一部分）</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'>
+                    <h3>1. Data Communications & Networking in Business (1.1)</h3>
+                    <p>Data communication is the exchange of data between devices via transmission media. Key components include senders, receivers, messages, transmission media, and protocols.</p>
+                    <p><b>Role of Protocols:</b> A protocol is a set of rules that governs data communications. It defines what is communicated, how it is communicated, and when it is communicated. It has three key elements:</p>
+                    <ul>
+                        <li><strong>Syntax:</strong> Refers to the structure or format of the data (e.g., the first 8 bits define the address).</li>
+                        <li><strong>Semantics:</strong> Refers to the meaning of each section of bits (e.g., how to interpret the address).</li>
+                        <li><strong>Timing:</strong> Refers to when data should be sent and how fast it can be sent.</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. De Facto vs. De Jure Standards (1.2)</h3>
+                    <ul>
+                        <li><strong>De Facto Standard:</strong> Standards that have been widely adopted through common usage and market dominance without formal approval by any regulatory body (e.g., TCP/IP).</li>
+                        <li><strong>De Jure Standard:</strong> Standards that have been formally approved and legislated by an officially recognized regulatory body (e.g., OSI model, IEEE 802.3).</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. Distributed Processing & Convergence (1.3)</h3>
+                    <p><strong>Distributed Processing:</strong> Processing tasks are distributed among multiple computers connected via a network rather than relying on a single mainframe. Advantage: Higher system reliability (if one local processor fails, remaining processors continue normally).</p>
+                    <p><strong>Convergence:</strong> Merging voice, data, and video onto a single IP-based infrastructure. <strong>Unified Communications (UC)</strong> integrates these tools (VoIP, video, instant messaging) into a single interface.</p>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'>
+                    <h3>1. 商业中的数据通信与网络 (1.1)</h3>
+                    <p>数据通信是设备之间通过传输介质进行的数据交换。关键组件包括发送方、接收方、消息、传输介质和协议。</p>
+                    <p><b>协议的作用：</b>协议是管理数据通信的一套规则。它定义了通信的内容、通信方式和通信时间。它有三个关键要素：</p>
+                    <ul>
+                        <li><strong>语法 (Syntax)：</strong>指数据的结构或格式（例如，前 8 位定义地址）。</li>
+                        <li><strong>语义 (Semantics)：</strong>指每部分比特的含义（例如，如何解释该地址）。</li>
+                        <li><strong>时序 (Timing)：</strong>指何时发送数据以及发送速度有多快。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. 事实标准与法定标准 (1.2)</h3>
+                    <ul>
+                        <li><strong>事实标准 (De Facto)：</strong>未经任何监管机构正式批准，但通过共同使用和市场主导地位而被广泛采用的标准（例如，TCP/IP）。</li>
+                        <li><strong>法定标准 (De Jure)：</strong>经官方认可的监管机构正式批准并立法的标准（例如，OSI 模型、IEEE 802.3）。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. 分布式处理与网络融合 (1.3)</h3>
+                    <p><strong>分布式处理：</strong>处理任务分布在通过网络连接的多台计算机上，而不是依赖单个主机。优势：系统可靠性高（如果一个本地处理器发生故障，其余处理器仍能正常运行）。</p>
+                    <p><strong>网络融合：</strong>将语音、数据和视频合并到单一基于 IP 的基础设施中。<strong>统一通信 (UC)</strong> 将这些工具（VoIP、视频、即时消息）集成到一个界面中。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Network Convergence</span>
+                <span class="lang-cn">概念可视化：网络融合</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8);">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Inputs -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="10" width="100" x="20" y="30"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" x="70" y="55">Voice</text>
+                    
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="10" width="100" x="20" y="105"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" x="70" y="130">Data</text>
+                    
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="10" width="100" x="20" y="180"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" x="70" y="205">Video</text>
+                    
+                    <!-- Converged Network -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="80" rx="40" width="160" x="220" y="85"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" x="300" y="130">Converged IP Net</text>
+                    
+                    <!-- UC Output -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="25" width="140" x="440" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" x="510" y="130">Unified Comms</text>
+                    
+                    <!-- Paths -->
+                    <path d="M 120 50 L 220 105 M 120 125 L 220 125 M 120 200 L 220 145 M 380 125 L 440 125" fill="none" id="loopPath" stroke="#D81B60" stroke-dasharray="5,5" stroke-width="3"></path>
+                    <circle fill="#D81B60" r="6">
+                        <animateMotion dur="4s" repeatCount="indefinite">
+                            <mpath href="#loopPath"></mpath>
+                        </animateMotion>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Wireshark Capture:</strong> Always select the correct physical network interface card (NIC) (e.g. Ethernet or Wi-Fi) from the startup list to start capturing actual packets. Use filters to remove background noise.</li>
+                <li><strong>Packet Tracer Cabling:</strong> Use straight-through cables (solid line) to connect different layers (PC to Switch, Switch to Router). Use crossover cables (dotted line) to connect similar layers (PC to PC, Switch to Switch).</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>Wireshark 捕获：</strong>始终从启动列表中选择正确的物理网卡（如以太网或 Wi-Fi）以开始捕获实际数据包。使用过滤器过滤背景噪音。</li>
+                <li><strong>Packet Tracer 接线：</strong>使用直通线（实线）连接不同层设备（PC 到交换机，交换机到路由器）。使用交叉线（虚线）连接同层设备（PC 到 PC，交换机到交换机）。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises: Packet Tracer & Wireshark -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Cisco Packet Tracer -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Cisco Packet Tracer - Two-Node Connection Setup</span>
+                    <span class="lang-cn">练习 1：Cisco Packet Tracer - 双节点连接设置</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>Open Cisco Packet Tracer. In the bottom-left corner, click on <b>End Devices</b>, then drag two <b>Generic PCs</b> (PC0 and PC1) into the workspace.</li>
+                        <li>Click on <b>Network Devices</b> -> <b>Switches</b>, and drag a <b>2960 Switch</b> between the PCs.</li>
+                        <li>Click the <b>Connections</b> icon (lightning bolt). Select the solid black cable (<b>Copper Straight-Through</b>).</li>
+                        <li>Click PC0 -> select <b>FastEthernet0</b>. Connect the cable to the Switch -> select <b>FastEthernet0/1</b>. Repeat this for PC1 (connect to <b>FastEthernet0/2</b>).</li>
+                        <li>Double-click PC0 -> click <b>Desktop</b> tab -> select <b>IP Configuration</b>. Enter IP <code>192.168.1.10</code> and Subnet Mask <code>255.255.255.0</code>.</li>
+                        <li>Double-click PC1 -> configure IP <code>192.168.1.11</code> and Subnet Mask <code>255.255.255.0</code>.</li>
+                        <li>On PC0 Desktop, open the <b>Command Prompt</b>. Run command <code>ping 192.168.1.11</code> to verify connectivity.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>打开 Cisco Packet Tracer。在左下角点击 <b>End Devices</b>（终端设备），然后拖入两台 <b>Generic PC</b>（PC0 和 PC1）到工作区。</li>
+                        <li>点击 <b>Network Devices</b> -> <b>Switches</b>（交换机），拖入一台 <b>2960 交换机</b> 放在两台 PC 之间。</li>
+                        <li>点击 <b>Connections</b>（连接）图标（闪电）。选择黑色实线（<b>铜直通线</b>）。</li>
+                        <li>点击 PC0 -> 选择 <b>FastEthernet0</b>。连接至交换机 -> 选择 <b>FastEthernet0/1</b>。对 PC1 重复此操作（连接至交换机 <b>FastEthernet0/2</b>）。</li>
+                        <li>双击 PC0 -> 点击 <b>Desktop</b>（桌面）选项卡 -> 选择 <b>IP Configuration</b>。输入 IP <code>192.168.1.10</code> 和子网掩码 <code>255.255.255.0</code>。</li>
+                        <li>双击 PC1 -> 配置 IP <code>192.168.1.11</code> 和子网掩码 <code>255.255.255.0</code>。</li>
+                        <li>在 PC0 的桌面上打开 <b>Command Prompt</b>（命令提示符）。运行命令 <code>ping 192.168.1.11</code> 验证连通性。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w1c0')">
+                    <span class="lang-en">Show Solution Output</span>
+                    <span class="lang-cn">显示运行输出</span>
+                </button>
+                <div class='code-editor' id='code-ans-w1c0' style='display:none;'>PC> ping 192.168.1.11
+Pinging 192.168.1.11 with 32 bytes of data:
+Reply from 192.168.1.11: bytes=32 time=1ms TTL=128
+Reply from 192.168.1.11: bytes=32 time=1ms TTL=128
+Reply from 192.168.1.11: bytes=32 time=1ms TTL=128
+Reply from 192.168.1.11: bytes=32 time=1ms TTL=128
+
+Ping statistics: Sent = 4, Received = 4, Lost = 0 (0% loss)</div>
+            </div>
+
+            <!-- Exercise 2: Wireshark -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Wireshark - Capture and Follow plain TCP stream</span>
+                    <span class="lang-cn">练习 2：Wireshark - 捕获并跟踪纯 TCP 流</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>Open Wireshark. Double-click your active network card (e.g. Wi-Fi) to start capturing.</li>
+                        <li>Open your command prompt or browser. To trigger test traffic, run <code>ping 8.8.8.8</code>.</li>
+                        <li>In Wireshark, enter <code>icmp</code> in the display filter bar and press Enter. You will see the echo request/reply packets.</li>
+                        <li>To capture application traffic, visit a plaintext site (e.g., `http://neverssl.com`).</li>
+                        <li>Filter by <code>http</code>. Right-click on the HTTP packet (e.g. GET) -> select <b>Follow</b> -> <b>TCP Stream</b> to see the decoded plaintext headers.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>打开 Wireshark。双击您的活动网卡（例如 Wi-Fi）开始捕获。</li>
+                        <li>打开命令提示符或浏览器。要触发测试流量，运行 <code>ping 8.8.8.8</code>。</li>
+                        <li>在 Wireshark 的显示过滤器栏输入 <code>icmp</code> 并按回车。您将看到 ping 请求/回复数据包。</li>
+                        <li>为了捕获应用层流量，访问一个明文 HTTP 站点（如 `http://neverssl.com`）。</li>
+                        <li>在过滤器栏输入 <code>http</code>。右键点击 HTTP 数据包 (例如 GET) -> 选择 <b>Follow</b> -> <b>TCP Stream</b>，即可查看解码后的明文包头内容。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w1c1')">
+                    <span class="lang-en">Show Wireshark Output example</span>
+                    <span class="lang-cn">显示 Wireshark 输出示例</span>
+                </button>
+                <div class='code-editor' id='code-ans-w1c1' style='display:none;'>[Ethernet II Header captured]:
+Destination: Cisco_12:34:56 (00:50:ba:12:34:56)
+Source: Intel_ab:cd:ef (00:1a:2b:3c:4d:5e)
+Type: IPv4 (0x0800)
+
+[Follow TCP Stream Result]:
+GET / HTTP/1.1
+Host: neverssl.com
+User-Agent: Mozilla/5.0
+Accept: text/html</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 (from Set A MCQ 1) -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Identify the standard-making body that defines internet communication protocols.</span>
+                        <span class="lang-cn">识别定义互联网通信协议的标准制定机构。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'> A. ISO
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'> B. IETF
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='2'> C. ANSI
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='3'> D. IEEE
+                    </label>
+                </div>
+                <!-- Q2 (from Set A MCQ 2) -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Describe the main function of a protocol in data communications.</span>
+                        <span class="lang-cn">描述协议在数据通信中的主要功能。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'> A. Storing files
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'> B. Making backups
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='2'> C. Governing transmission rules
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='3'> D. Running programs
+                    </label>
+                </div>
+                <!-- Q3 (from Set A MCQ 4) -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Classify a network standard created by an official regulatory body.</span>
+                        <span class="lang-cn">对官方监管机构创建的网络标准进行分类。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'> A. De jure
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'> B. De facto
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='2'> C. Informal standard
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='3'> D. Proprietary standard
+                    </label>
+                </div>
+                <!-- Q4 (from Set B MCQ 1) -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Identify the standard body that defines electrical and electronics standard configurations.</span>
+                        <span class="lang-cn">识别定义电气和电子标准配置的标准机构。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'> A. ISO
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'> B. IETF
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='2'> C. IEEE
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='3'> D. ANSI
+                    </label>
+                </div>
+                <!-- Q5 (from Set B MCQ 2) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Describe the timing element of a communication protocol.</span>
+                        <span class="lang-cn">描述通信协议的“时序”要素。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'> A. Structure of bits
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'> B. When and how fast to transmit
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='2'> C. Meaning of signals
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='3'> D. Addressing schema
+                    </label>
+                </div>
+                <!-- Q6 (from Set B MCQ 4) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">Classify a network standard that has become popular without formal approval.</span>
+                        <span class="lang-cn">对未经正式批准但已变得流行的网络标准进行分类。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'> A. De jure
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'> B. De facto
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='2'> C. Regulatory law
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='3'> D. Statutory standard
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Structured Questions Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Review Questions</span>
+                <span class="lang-cn">复习问答题</span>
+            </h2>
+            <div class='step'>
+                <p><b>Q1. Explain the role of 'Protocols' in data communication and describe THREE (3) key elements of a protocol.</b></p>
+                <button class="btn" onclick="showCodeAns('w1sq1')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w1sq1' style='display:none;'>- Protocol Role:
+  A set of rules that governs data communications. It defines what is communicated, how it is communicated, and when it is communicated.
+- Three Protocol Elements:
+  - Syntax: Refers to the structure or format of the data (e.g. first 8 bits define sender address).
+  - Semantics: Refers to the meaning of each section of bits (e.g. how to interpret address).
+  - Timing: Refers to two characteristics: when data should be sent and how fast it can be sent.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q2. Explain the difference between a 'De facto' standard and a 'De jure' standard in networking, providing one example for each.</b></p>
+                <button class="btn" onclick="showCodeAns('w1sq2')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w1sq2' style='display:none;'>- De Facto Standard:
+  Standards that have been widely adopted through common usage and market dominance without formal approval by any regulatory body (e.g., TCP/IP).
+- De Jure Standard:
+  Standards that have been formally approved and legislated by an officially recognized regulatory body (e.g., OSI model, IEEE 802.3).</div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the term on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的术语与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="syntax">Syntax</div>
+                    <div class="match-btn match-term" data-key="semantics">Semantics</div>
+                    <div class="match-btn match-term" data-key="timing">Timing</div>
+                    <div class="match-btn match-term" data-key="defacto">De Facto Standard</div>
+                    <div class="match-btn match-term" data-key="dejure">De Jure Standard</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="timing">
+                        <span class="lang-en">When data should be sent and how fast it can be sent</span>
+                        <span class="lang-cn">数据何时发送以及发送的速度有多快</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="syntax">
+                        <span class="lang-en">Structure or format of the data (e.g. first 8 bits as address)</span>
+                        <span class="lang-cn">数据的结构或格式（例如前 8 位表示地址）</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="dejure">
+                        <span class="lang-en">Standards formally approved by an officially recognized body (e.g. OSI, IEEE)</span>
+                        <span class="lang-cn">由官方认可机构正式批准的标准（如 OSI、IEEE）</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="semantics">
+                        <span class="lang-en">Meaning of each section of bits (how to interpret it)</span>
+                        <span class="lang-cn">各比特段 of 含义（如何进行解释）</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="defacto">
+                        <span class="lang-en">Standards adopted through usage without formal approval (e.g. TCP/IP)</span>
+                        <span class="lang-cn">未经正式批准但通过使用被采纳的标准（如 TCP/IP）</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 2) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 2) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 1) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 6</span>
+                <span class="lang-cn">得分：${score} / 6</span>
+            </span>`;
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

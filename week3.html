@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3: Business Information - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 3: Business Information</span>
+            <span class="lang-cn">第 3 周：商业信息</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'>
+                    <h3>1. Media Types and Transmission Requirements (2.1 - 2.3)</h3>
+                    <ul>
+                        <li><strong>Audio (Voice):</strong> Highly sensitive to delay and jitter, but can tolerate minor packet loss (causes minor audio distortion, but conversation flow is preserved). Uses UDP.</li>
+                        <li><strong>Data (Text/Files):</strong> High sensitivity to data loss and transmission errors. Requires 100% integrity (1 corrupted bit ruins a file). However, it is tolerant to delays. Uses TCP.</li>
+                        <li><strong>Video (Streaming):</strong> High bandwidth requirement, sensitive to jitter, but can tolerate small packet losses.</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. Transmission Channels: Simplex, Half-Duplex, and Full-Duplex</h3>
+                    <ul>
+                        <li><strong>Simplex Channel:</strong> Data transmission is unidirectional (one-way only). Example: Commercial FM radio broadcast, television transmission, traditional monitor displays.</li>
+                        <li><strong>Half-Duplex Channel:</strong> Bidirectional transmission, but only one direction at a time (alternating). Example: Walkie-talkies.</li>
+                        <li><strong>Full-Duplex Channel:</strong> Simultaneous bidirectional data transmission. Example: Cell phone voice calls, interactive networking sessions.</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. Performance Measures (2.4)</h3>
+                    <ul>
+                        <li><strong>Delay (Latency):</strong> Total transit time for data to travel from sender to receiver.</li>
+                        <li><strong>Jitter:</strong> The variation in packet arrival times (critical for voice/video).</li>
+                        <li><strong>Throughput:</strong> Total raw bits transmitted per second over a channel.</li>
+                        <li><strong>Goodput:</strong> The net rate of useful application-level payload delivered (excluding headers and retransmissions).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'>
+                    <h3>1. 媒体类型和传输要求 (2.1 - 2.3)</h3>
+                    <ul>
+                        <li><strong>音频（语音）：</strong>对延迟和抖动高度敏感，但可以容忍少量丢包（导致轻微失真，但能继续对话）。使用 UDP 协议。</li>
+                        <li><strong>数据（文本/文件）：</strong>对数据丢失和传输错误高度敏感。要求 100% 的完整性（1 个错位比特就会破坏文件），但对延迟有较高的耐受度。使用 TCP 协议。</li>
+                        <li><strong>视频（流媒体）：</strong>高带宽要求，对抖动敏感，但可以容忍少量的数据包丢失。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. 传输信道：单工、半双工和全双工</h3>
+                    <ul>
+                        <li><strong>单工信道 (Simplex)：</strong>数据只能单向传输（单向流动）。示例：商业调频广播、电视发射、传统电脑显示器。</li>
+                        <li><strong>半双工信道 (Half-Duplex)：</strong>双向传输，但同一时刻只能进行一个方向的传输（交替进行）。示例：对讲机。</li>
+                        <li><strong>全双工信道 (Full-Duplex)：</strong>同时进行双向数据传输。示例：手机通话、网络交互会话。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. 性能指标 (2.4)</h3>
+                    <ul>
+                        <li><strong>延迟 (Latency)：</strong>数据从发送方传输到接收方所需的总时间。</li>
+                        <li><strong>抖动 (Jitter)：</strong>数据包到达时间的变异性（对于语音和视频至关重要）。</li>
+                        <li><strong>吞吐量 (Throughput)：</strong>信道上每秒传输的原始总比特数。</li>
+                        <li><strong>有效吞吐量 (Goodput)：</strong>交付的有用应用层有效载荷的净速率（不包括协议头和重传）。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Throughput vs Goodput -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Throughput vs Goodput</span>
+                <span class="lang-cn">概念可视化：吞吐量与有效吞吐量</span>
+            </h2>
+            <div class="lang-en"><p>This animated diagram shows how data flows through a network pipe. The total data is the Throughput, but after subtracting packet headers and retransmission overhead, only the useful payload emerges as Goodput.</p></div>
+            <div class="lang-cn"><p>此动画图显示了数据如何流经网络管道。总数据量是吞吐量，但在扣除数据包标头和重传开销后，只有有用的有效载荷作为有效吞吐量输出。</p></div>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#B0EACD"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Pipe -->
+                    <rect fill="rgba(255,255,255,0.3)" stroke="#000" stroke-width="3" x="120" y="80" width="360" height="90" rx="10"></rect>
+                    
+                    <!-- Labels -->
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="60" y="130" text-anchor="middle">Total Input</text>
+                    <text fill="#000000" font-family="Arial" font-size="13" font-weight="bold" x="300" y="60" text-anchor="middle">Throughput (Total)</text>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="530" y="130" text-anchor="middle">Goodput</text>
+                    
+                    <!-- Overhead Splitting -->
+                    <path d="M 380 125 Q 400 125 430 70" fill="none" stroke="#D81B60" stroke-width="3" stroke-dasharray="5,5" id="overheadPath"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="435" y="60">Overhead/Header</text>
+                    
+                    <!-- Goodput Flow -->
+                    <path d="M 120 125 L 480 125" fill="none" stroke="#B0EACD" stroke-width="0" id="mainFlowPath"></path>
+                    
+                    <!-- Moving Packets -->
+                    <circle fill="#C3B1E1" stroke="#000" r="10" cx="150" cy="125">
+                        <animateMotion dur="3s" repeatCount="indefinite" path="M 0 0 L 360 0"></animateMotion>
+                    </circle>
+                    <circle fill="#C3B1E1" stroke="#000" r="10" cx="250" cy="125">
+                        <animateMotion dur="3s" repeatCount="indefinite" path="M 0 0 L 360 0"></animateMotion>
+                    </circle>
+                    <circle fill="#FFD1DC" stroke="#000" r="8" cx="200" cy="125">
+                        <animateMotion dur="3s" repeatCount="indefinite" path="M 0 0 Q 180 0 210 -55"></animateMotion>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Voice Jitter Mitigation:</strong> Networks use a jitter buffer at the receiving end to store incoming voice packets briefly before playing them, ensuring a steady, smooth audio stream.</li>
+                <li><strong>Ping Diagnostics:</strong> When testing network performance, a high average latency is problematic, but a high standard deviation (jitter) can render interactive voice applications completely unusable.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>语音抖动缓解：</strong>网络在接收端使用抖动缓冲区短暂存储传入的语音数据包，然后再进行播放，以确保稳定、平滑的音频流。</li>
+                <li><strong>Ping 诊断：</strong>测试网络性能时，高平均延迟是一个问题，但高标准差（抖动）可能会导致交互式语音应用完全无法使用。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Ping and Jitter -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Ping & Traceroute Latency Analysis</span>
+                    <span class="lang-cn">练习 1：Ping 和 Traceroute 延迟分析</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>Open your Command Prompt (cmd) on Windows.</li>
+                        <li>Run the command: <code>ping google.com -n 10</code>. This sends 10 echo request packets.</li>
+                        <li>Examine the summary statistics. Record the <b>Minimum</b> round-trip time, <b>Maximum</b> round-trip time, and <b>Average</b> round-trip time.</li>
+                        <li><b>Calculate Jitter:</b> Approximate the jitter by subtracting the Minimum latency from the Maximum latency (e.g. <code>Jitter = Max - Min</code>).</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>在 Windows 上打开命令提示符 (cmd)。</li>
+                        <li>运行命令：<code>ping google.com -n 10</code>。这将发送 10 个回显请求数据包。</li>
+                        <li>检查汇总统计数据。记录 <b>Minimum</b>（最小）、<b>Maximum</b>（最大）和 <b>Average</b>（平均）往返时间。</li>
+                        <li><b>计算抖动：</b>通过从最大延迟中减去最小延迟来估算抖动值（例如 <code>抖动 = 最大值 - 最小值</code>）。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w3c0')">
+                    <span class="lang-en">Show Solution Example</span>
+                    <span class="lang-cn">显示运行示例</span>
+                </button>
+                <div class='code-editor' id='code-ans-w3c0' style='display:none;'>C:\> ping google.com -n 10
+Pinging google.com with 32 bytes of data:
+Reply from 142.250.190.46: time=12ms
+Reply from 142.250.190.46: time=16ms
+Reply from 142.250.190.46: time=11ms
+...
+Ping statistics for 142.250.190.46:
+    Packets: Sent = 10, Received = 10, Lost = 0 (0% loss),
+    Approximate round trip times in milli-seconds:
+    Minimum = 11ms, Maximum = 16ms, Average = 13ms
+
+[Jitter Calculation]:
+Jitter = Max Delay - Min Delay = 16ms - 11ms = 5ms</div>
+            </div>
+
+            <!-- Exercise 2: Goodput Math -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Throughput vs Goodput Calculation Practice</span>
+                    <span class="lang-cn">练习 2：吞吐量与有效吞吐量计算练习</span>
+                </b></p>
+                <div class="lang-en"><p>Task: A system transfers a 100 Megabyte (MB) file in 20 seconds. The protocol overhead (headers and error correction retransmissions) accounts for 8% of the total bandwidth used. Calculate:
+                <br>1. The Goodput (actual useful file speed) in Mbps.
+                <br>2. The Throughput (total bandwidth utilized) in Mbps.</p></div>
+                <div class="lang-cn"><p>任务：系统在 20 秒内传输一个 100 兆字节 (MB) 的文件。协议开销（包头和纠错重传）占所用总带宽的 8%。计算：
+                <br>1. 以 Mbps 为单位的有效吞吐量（实际有用文件传输速度）。
+                <br>2. 以 Mbps 为单位的吞吐量（利用的总带宽）。</p></div>
+                <button class="btn" onclick="showCodeAns('w3c1')">
+                    <span class="lang-en">Show Math Calculations</span>
+                    <span class="lang-cn">显示数学计算过程</span>
+                </button>
+                <div class='code-editor' id='code-ans-w3c1' style='display:none;'>1. Calculate Goodput:
+   - File Size = 100 MB = 100 * 8 = 800 Megabits (Mb)
+   - Time Taken = 20 seconds
+   - Goodput = 800 Mb / 20 seconds = 40 Mbps
+
+2. Calculate Throughput:
+   - Since protocol overhead is 8%, the useful data (Goodput) represents 92% of the total transmission.
+   - Total Transmission (Throughput) = Goodput / (1 - 0.08)
+   - Throughput = 40 Mbps / 0.92 = 43.48 Mbps</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Which traffic type is highly sensitive to delay/jitter but tolerates packet loss?</span>
+                        <span class="lang-cn">哪种流量类型对延迟/抖动高度敏感，但允许数据包丢失？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">Data (Files)</span>
+                        <span class="lang-cn">数据（文件）</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Audio (VoIP)</span>
+                        <span class="lang-cn">音频 (VoIP)</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">What is Goodput?</span>
+                        <span class="lang-cn">什么是有效吞吐量 (Goodput)？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">The actual rate of useful application-level data delivered to the receiver.</span>
+                        <span class="lang-cn">交付给接收方的有用应用层数据的实际速率。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">The total raw bit rate transmitted across the network medium.</span>
+                        <span class="lang-cn">在网络介质上发出的总原始比特率。</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Explain which transmission mode allows simultaneous two-way traffic.</span>
+                        <span class="lang-cn">解释哪种传输模式允许同时进行双向通信流量。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">Simplex</span>
+                        <span class="lang-cn">单工</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">Full-duplex</span>
+                        <span class="lang-cn">双工 (Full-duplex)</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Explain which mode permits transmission in both directions, but one at a time.</span>
+                        <span class="lang-cn">解释哪种模式允许双向传输，但一次只能进行一个方向的传输。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">Simplex</span>
+                        <span class="lang-cn">单工</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">Half-duplex</span>
+                        <span class="lang-cn">半双工 (Half-duplex)</span>
+                    </label>
+                </div>
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the term on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的术语与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="latency">Latency</div>
+                    <div class="match-btn match-term" data-key="jitter">Jitter</div>
+                    <div class="match-btn match-term" data-key="simplex">Simplex</div>
+                    <div class="match-btn match-term" data-key="halfduplex">Half-Duplex</div>
+                    <div class="match-btn match-term" data-key="fullduplex">Full-Duplex</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="simplex">
+                        <span class="lang-en">Unidirectional data transmission (e.g., radio broadcast, monitor)</span>
+                        <span class="lang-cn">单向数据传输（例如：调频广播、电脑显示器）</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="jitter">
+                        <span class="lang-en">Variation in packet arrival times, critical for real-time voice</span>
+                        <span class="lang-cn">数据包到达时间的变异度，对于实时语音至关重要</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="fullduplex">
+                        <span class="lang-en">Simultaneous bidirectional transmission (e.g., cell phone calls)</span>
+                        <span class="lang-cn">同时进行的双向数据传输（例如：手机通话）</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="latency">
+                        <span class="lang-en">Total transit time from sender to receiver</span>
+                        <span class="lang-cn">数据从发送方传输到接收方的总时间</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="halfduplex">
+                        <span class="lang-en">Bidirectional transmission but only one direction at a time (e.g. walkie-talkie)</span>
+                        <span class="lang-cn">双向传输，但在同一时刻只能单向流动（例如对讲机）</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 0) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 4</span>
+                <span class="lang-cn">得分：${score} / 4</span>
+            </span>`;
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

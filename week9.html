@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 9: The Internet & Written Test - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 20px; }
+        .quiz-label { display: block; padding: 8px 12px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 8px; border: 1px solid transparent; font-weight: 600; font-size: 1.05rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 9: The Internet & Assessment 2</span>
+            <span class="lang-cn">第 9 周：互联网与阶段评估 2</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. Internet Structure and Domains (6.1 - 6.2)</h3><p>The Internet is a global network of interconnected networks. The Domain Name System (DNS) acts as the phonebook of the Internet, translating human-readable hostnames (e.g. <code>www.google.com</code>) into IP addresses. The DNS structure is hierarchical, starting with the root servers, top-level domains (TLDs like .com, .org), and authoritative name servers.</p></div>
+                <div class='step'><h3>2. Dynamic Host Configuration Protocol (DHCP) (6.3)</h3><p>DHCP dynamically assigns IP addresses, subnet masks, default gateways, and DNS server addresses to client devices as they join a network. The assignment process follows the four-step <strong>DORA Handshake</strong>:</p>
+                    <ul>
+                        <li><strong>Discover:</strong> Client broadcasts a request looking for a DHCP server.</li>
+                        <li><strong>Offer:</strong> Server broadcasts or unicasts an available IP configuration offer.</li>
+                        <li><strong>Request:</strong> Client requests the offered IP address.</li>
+                        <li><strong>Acknowledge:</strong> Server confirms the lease assignment to the client.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. 互联网结构与域名 (6.1 - 6.2)</h3><p>互联网是相互连接的网络的全球网络。域名系统 (DNS) 充当互联网的电话簿，将人类可读的主机名（如 <code>www.google.com</code>）解析为 IP 地址。DNS 结构是分层的，从根服务器开始，到顶级域名（TLD 如 .com, .org）以及权威名称服务器。</p></div>
+                <div class='step'><h3>2. 动态主机配置协议 (DHCP) (6.3)</h3><p>DHCP 在客户端设备加入网络时，动态分配 IP 地址、子网掩码、默认网关和 DNS 服务器地址。分配过程遵循四个步骤的 <strong>DORA 握手</strong>：</p>
+                    <ul>
+                        <li><strong>发现 (Discover)：</strong> 客户端广播寻找 DHCP 服务器。</li>
+                        <li><strong>提供 (Offer)：</strong> 服务器广播或单播提供可用的 IP 配置。</li>
+                        <li><strong>请求 (Request)：</strong> 客户端请求所提供的 IP 地址。</li>
+                        <li><strong>确认 (Acknowledge)：</strong> 服务器向客户端确认租约分配。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: DHCP DORA -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: DHCP DORA Process</span>
+                <span class="lang-cn">概念可视化：DHCP DORA 流程</span>
+            </h2>
+            <div class="lang-en"><p>This diagram represents the step-by-step DORA packet exchange between a client PC and a DHCP Server to obtain an IP configuration.</p></div>
+            <div class="lang-cn"><p>此图表示客户端 PC 与 DHCP 服务器之间为获取 IP配置而进行的逐步 DORA 数据包交换。</p></div>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Client -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="50" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="100" y="130" text-anchor="middle">Client PC</text>
+                    
+                    <!-- Server -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="450" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="500" y="130" text-anchor="middle">DHCP Server</text>
+                    
+                    <!-- Vertical paths for message flows -->
+                    <path d="M 150 70 L 450 70" fill="none" stroke="#D81B60" stroke-width="2" id="discoverPath"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="300" y="60" text-anchor="middle">1. DISCOVER (Broadcast)</text>
+                    
+                    <path d="M 450 110 L 150 110" fill="none" stroke="#000000" stroke-width="2" id="offerPath"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="300" y="100" text-anchor="middle">2. OFFER (Unicast)</text>
+                    
+                    <path d="M 150 150 L 450 150" fill="none" stroke="#D81B60" stroke-width="2" id="requestPath"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="300" y="140" text-anchor="middle">3. REQUEST (Broadcast)</text>
+                    
+                    <path d="M 450 190 L 150 190" fill="none" stroke="#000000" stroke-width="2" id="ackPath"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="300" y="180" text-anchor="middle">4. ACKNOWLEDGE (Unicast)</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>DHCP Exclusion:</strong> You should exclude static IP addresses assigned to network devices (printers, switches, routers, servers) from the DHCP lease pool to prevent IP address conflicts.</li>
+                <li><strong>DORA Broadcast:</strong> The Discover and Request messages are broadcast because the client does not have an IP address yet and does not know the specific IP of the DHCP server.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>DHCP 排除：</strong> 应在 DHCP 租约池中排除分配给网络设备（打印机、交换机、路由器、服务器）的静态 IP 地址，以防止 IP 地址冲突。</li>
+                <li><strong>DORA 广播：</strong> 发现和请求消息是广播的，因为客户端当时尚未被分配 IP 地址，也不知道 DHCP 服务器的具体 IP。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise: DHCP Router Config -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Router DHCP Server Configuration</span>
+                    <span class="lang-cn">练习 1：路由器 DHCP 服务器配置</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to configure:</b></p>
+                    <ol>
+                        <li>In Cisco Packet Tracer, select a 2911 Router and connect it to a 2960 Switch. Connect PC0 and PC1 to the Switch.</li>
+                        <li>Click Router -> go to <b>CLI</b> tab. Configure GigabitEthernet 0/0 interface:
+                            <pre class="code-editor">Router(config)# interface gigabitEthernet 0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# no shutdown</pre>
+                        </li>
+                        <li>Configure IP exclusion range (addresses reserved for switches, servers, printers):
+                            <pre class="code-editor">Router(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10</pre>
+                        </li>
+                        <li>Define DHCP Address Pool:
+                            <pre class="code-editor">Router(config)# ip dhcp pool LAN-POOL
+Router(config-dhcp)# network 192.168.1.0 255.255.255.0
+Router(config-dhcp)# default-router 192.168.1.1
+Router(config-dhcp)# dns-server 8.8.8.8</pre>
+                        </li>
+                        <li>Verify: Click PC0 -> Desktop -> IP Configuration -> Select **DHCP**. It should automatically acquire IP `192.168.1.11`.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>配置步骤：</b></p>
+                    <ol>
+                        <li>在 Cisco Packet Tracer 中，选择一个 2911 路由器并将其连接到 2960 交换机。将 PC0 和 PC1 连接到交换机。</li>
+                        <li>点击路由器 -> 进入 <b>CLI</b> 选项卡。配置 GigabitEthernet 0/0 接口：
+                            <pre class="code-editor">Router(config)# interface gigabitEthernet 0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# no shutdown</pre>
+                        </li>
+                        <li>配置 IP 排除范围（为交换机、服务器、打印机保留的 IP 地址）：
+                            <pre class="code-editor">Router(config)# ip dhcp excluded-address 192.168.1.1 192.168.1.10</pre>
+                        </li>
+                        <li>定义 DHCP 地址池：
+                            <pre class="code-editor">Router(config)# ip dhcp pool LAN-POOL
+Router(config-dhcp)# network 192.168.1.0 255.255.255.0
+Router(config-dhcp)# default-router 192.168.1.1
+Router(config-dhcp)# dns-server 8.8.8.8</pre>
+                        </li>
+                        <li>验证：点击 PC0 -> 桌面 -> IP 配置 -> 选择 **DHCP**。它应自动获取 IP `192.168.1.11`。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w9c0')">
+                    <span class="lang-en">Show Verification Commands</span>
+                    <span class="lang-cn">显示验证命令</span>
+                </button>
+                <div class='code-editor' id='code-ans-w9c0' style='display:none;'>[Verification commands on Router CLI]:
+Router# show ip dhcp binding
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+192.168.1.11     0060.2F35.234A          Infinite                Automatic
+
+Router# show ip dhcp pool LAN-POOL
+Pool LAN-POOL :
+ Utilization mark is 0
+ Current index is 192.168.1.12
+ Security association is none
+ IP address range            Exclude addresses
+ 192.168.1.0 - 192.168.1.255 192.168.1.1 - 192.168.1.10
+ Subnet mask is 255.255.255.0
+ Default routers are 192.168.1.1
+ DNS servers are 8.8.8.8</div>
+            </div>
+        </div>
+
+        <!-- Vocabulary Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the DHCP/Internet term on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的 DHCP/互联网术语与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="dns">DNS Hierarchy</div>
+                    <div class="match-btn match-term" data-key="discover">DHCP Discover</div>
+                    <div class="match-btn match-term" data-key="offer">DHCP Offer</div>
+                    <div class="match-btn match-term" data-key="exclude">DHCP Exclude</div>
+                    <div class="match-btn match-term" data-key="dora">DORA Handshake</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="offer">
+                        <span class="lang-en">IP pool configuration proposed by DHCP server to client</span>
+                        <span class="lang-cn">DHCP 服务器向客户端建议的可用 IP 地址配置</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="dora">
+                        <span class="lang-en">Four-step protocol exchange to lease dynamic IP addresses</span>
+                        <span class="lang-cn">用于租用动态 IP 地址的四个步骤协议交换</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="dns">
+                        <span class="lang-en">Distributed naming system translating human hostnames to IP addresses</span>
+                        <span class="lang-cn">将人类可读主机名转换为 IP 地址的分布式命名系统</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="exclude">
+                        <span class="lang-en">Preventing static addresses from being assigned to clients dynamically</span>
+                        <span class="lang-cn">防止已分配的静态地址被动态分配给普通客户端</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="discover">
+                        <span class="lang-en">Initial broadcast packet from a client searching for DHCP servers</span>
+                        <span class="lang-cn">客户端发送的寻找可用 DHCP 服务器的初始广播包</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+
+        <!-- Continuous Assessment 2 (20%) -->
+        <div class="card" style="border: 2px solid var(--pastel-pink); background: rgba(255, 209, 220, 0.35);">
+            <h2>
+                <span class="lang-en">Continuous Assessment 2 (20% Weight)</span>
+                <span class="lang-cn">阶段评估 2 (权重 20%)</span>
+            </h2>
+            <p><strong>Course:</strong> Business Data Communication (DBDC2623) &nbsp;|&nbsp; <strong>Duration:</strong> 2 Hours &nbsp;|&nbsp; <strong>Total Marks:</strong> 50 Marks</p>
+            
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid rgba(0,0,0,0.15);">
+            
+            <!-- Section A: 20 MCQs -->
+            <h3>
+                <span class="lang-en">SECTION A: MULTIPLE CHOICE (20 MARKS)</span>
+                <span class="lang-cn">选择题部分（共 20 分）</span>
+            </h3>
+            <p>Answer ALL questions. 1 mark per question.</p>
+            
+            <div id="test-mcq-container" style="margin-top: 20px;">
+                <!-- Q1 -->
+                <div class="quiz-q" data-q="0">
+                    <p><b>1. Which mode allows data to flow in one direction only?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq0" value="0"> A. Simplex</label>
+                    <label class="quiz-label"><input type="radio" name="tq0" value="1"> B. Multiplex</label>
+                    <label class="quiz-label"><input type="radio" name="tq0" value="2"> C. Half-Duplex</label>
+                    <label class="quiz-label"><input type="radio" name="tq0" value="3"> D. Full-Duplex</label>
+                </div>
+                <!-- Q2 -->
+                <div class="quiz-q" data-q="1">
+                    <p><b>2. The OSI model consists of how many layers?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq1" value="0"> A. Four</label>
+                    <label class="quiz-label"><input type="radio" name="tq1" value="1"> B. Five</label>
+                    <label class="quiz-label"><input type="radio" name="tq1" value="2"> C. Seven</label>
+                    <label class="quiz-label"><input type="radio" name="tq1" value="3"> D. Eight</label>
+                </div>
+                <!-- Q3 -->
+                <div class="quiz-q" data-q="2">
+                    <p><b>3. Which layer is responsible for logical addressing?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq2" value="0"> A. Session</label>
+                    <label class="quiz-label"><input type="radio" name="tq2" value="1"> B. Network</label>
+                    <label class="quiz-label"><input type="radio" name="tq2" value="2"> C. Physical</label>
+                    <label class="quiz-label"><input type="radio" name="tq2" value="3"> D. Data Link</label>
+                </div>
+                <!-- Q4 -->
+                <div class="quiz-q" data-q="3">
+                    <p><b>4. Attenuation refers to the:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq3" value="0"> A. Delay</label>
+                    <label class="quiz-label"><input type="radio" name="tq3" value="1"> B. Noise</label>
+                    <label class="quiz-label"><input type="radio" name="tq3" value="2"> C. Loss of energy</label>
+                    <label class="quiz-label"><input type="radio" name="tq3" value="3"> D. Change in shape</label>
+                </div>
+                <!-- Q5 -->
+                <div class="quiz-q" data-q="4">
+                    <p><b>5. Which topology features a central controller?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq4" value="0"> A. Bus</label>
+                    <label class="quiz-label"><input type="radio" name="tq4" value="1"> B. Star</label>
+                    <label class="quiz-label"><input type="radio" name="tq4" value="2"> C. Ring</label>
+                    <label class="quiz-label"><input type="radio" name="tq4" value="3"> D. Mesh</label>
+                </div>
+                <!-- Q6 -->
+                <div class="quiz-q" data-q="5">
+                    <p><b>6. In a digital signal, bit rate is measured in:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq5" value="0"> A. Baud</label>
+                    <label class="quiz-label"><input type="radio" name="tq5" value="1"> B. Hertz</label>
+                    <label class="quiz-label"><input type="radio" name="tq5" value="2"> C. Cycles</label>
+                    <label class="quiz-label"><input type="radio" name="tq5" value="3"> D. Bits per second</label>
+                </div>
+                <!-- Q7 -->
+                <div class="quiz-q" data-q="6">
+                    <p><b>7. Which media uses light for data transmission?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq6" value="0"> A. Coaxial</label>
+                    <label class="quiz-label"><input type="radio" name="tq6" value="1"> B. Fiber Optic</label>
+                    <label class="quiz-label"><input type="radio" name="tq6" value="2"> C. Radio Waves</label>
+                    <label class="quiz-label"><input type="radio" name="tq6" value="3"> D. Twisted Pair</label>
+                </div>
+                <!-- Q8 -->
+                <div class="quiz-q" data-q="7">
+                    <p><b>8. What does PCM stand for?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq7" value="0"> A. Pulse Code Mod</label>
+                    <label class="quiz-label"><input type="radio" name="tq7" value="1"> B. Pulse Code Mode</label>
+                    <label class="quiz-label"><input type="radio" name="tq7" value="2"> C. Phase Code Mode</label>
+                    <label class="quiz-label"><input type="radio" name="tq7" value="3"> D. Pulse Code Modulation</label>
+                </div>
+                <!-- Q9 -->
+                <div class="quiz-q" data-q="8">
+                    <p><b>9. Which is an unguided transmission medium?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq8" value="0"> A. Coax</label>
+                    <label class="quiz-label"><input type="radio" name="tq8" value="1"> B. Fiber</label>
+                    <label class="quiz-label"><input type="radio" name="tq8" value="2"> C. Copper</label>
+                    <label class="quiz-label"><input type="radio" name="tq8" value="3"> D. Microwave</label>
+                </div>
+                <!-- Q10 -->
+                <div class="quiz-q" data-q="9">
+                    <p><b>10. FDM requires signals to be:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq9" value="0"> A. Analog</label>
+                    <label class="quiz-label"><input type="radio" name="tq9" value="1"> B. Digital</label>
+                    <label class="quiz-label"><input type="radio" name="tq9" value="2"> C. Encoded</label>
+                    <label class="quiz-label"><input type="radio" name="tq9" value="3"> D. Encrypted</label>
+                </div>
+                <!-- Q11 -->
+                <div class="quiz-q" data-q="10">
+                    <p><b>11. Data flow between two devices is:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq10" value="0"> A. Routing</label>
+                    <label class="quiz-label"><input type="radio" name="tq10" value="1"> B. Switching</label>
+                    <label class="quiz-label"><input type="radio" name="tq10" value="2"> C. Networking</label>
+                    <label class="quiz-label"><input type="radio" name="tq10" value="3"> D. Transmission</label>
+                </div>
+                <!-- Q12 -->
+                <div class="quiz-q" data-q="11">
+                    <p><b>12. Which layer manages dialogue control?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq11" value="0"> A. Session</label>
+                    <label class="quiz-label"><input type="radio" name="tq11" value="1"> B. Network</label>
+                    <label class="quiz-label"><input type="radio" name="tq11" value="2"> C. Physical</label>
+                    <label class="quiz-label"><input type="radio" name="tq11" value="3"> D. Transport</label>
+                </div>
+                <!-- Q13 -->
+                <div class="quiz-q" data-q="12">
+                    <p><b>13. The physical layer concerns:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq12" value="0"> A. Bits</label>
+                    <label class="quiz-label"><input type="radio" name="tq12" value="1"> B. Frames</label>
+                    <label class="quiz-label"><input type="radio" name="tq12" value="2"> C. Packets</label>
+                    <label class="quiz-label"><input type="radio" name="tq12" value="3"> D. Segments</label>
+                </div>
+                <!-- Q14 -->
+                <div class="quiz-q" data-q="13">
+                    <p><b>14. ASK stands for:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq13" value="0"> A. Amp Shift Key</label>
+                    <label class="quiz-label"><input type="radio" name="tq13" value="1"> B. Any Shift Key</label>
+                    <label class="quiz-label"><input type="radio" name="tq13" value="2"> C. Amp Shift Keys</label>
+                    <label class="quiz-label"><input type="radio" name="tq13" value="3"> D. Amplitude Shift Keying</label>
+                </div>
+                <!-- Q15 -->
+                <div class="quiz-q" data-q="14">
+                    <p><b>15. Noise is defined as:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq14" value="0"> A. Valid data</label>
+                    <label class="quiz-label"><input type="radio" name="tq14" value="1"> B. Strong signal</label>
+                    <label class="quiz-label"><input type="radio" name="tq14" value="2"> C. Desired signal</label>
+                    <label class="quiz-label"><input type="radio" name="tq14" value="3"> D. Unwanted signal</label>
+                </div>
+                <!-- Q16 -->
+                <div class="quiz-q" data-q="15">
+                    <p><b>16. Which coding scheme is unipolar?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq15" value="0"> A. RZ</label>
+                    <label class="quiz-label"><input type="radio" name="tq15" value="1"> B. NRZ</label>
+                    <label class="quiz-label"><input type="radio" name="tq15" value="2"> C. AMI</label>
+                    <label class="quiz-label"><input type="radio" name="tq15" value="3"> D. Manchester</label>
+                </div>
+                <!-- Q17 -->
+                <div class="quiz-q" data-q="16">
+                    <p><b>17. A periodic signal completes a pattern in a:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq16" value="0"> A. Run</label>
+                    <label class="quiz-label"><input type="radio" name="tq16" value="1"> B. Cycle</label>
+                    <label class="quiz-label"><input type="radio" name="tq16" value="2"> C. Frame</label>
+                    <label class="quiz-label"><input type="radio" name="tq16" value="3"> D. Second</label>
+                </div>
+                <!-- Q18 -->
+                <div class="quiz-q" data-q="17">
+                    <p><b>18. Circuit switching creates a:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq17" value="0"> A. Virtual path</label>
+                    <label class="quiz-label"><input type="radio" name="tq17" value="1"> B. Message path</label>
+                    <label class="quiz-label"><input type="radio" name="tq17" value="2"> C. Packet route</label>
+                    <label class="quiz-label"><input type="radio" name="tq17" value="3"> D. Dedicated path</label>
+                </div>
+                <!-- Q19 -->
+                <div class="quiz-q" data-q="18">
+                    <p><b>19. Which is a connecting device?</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq18" value="0"> A. Hub</label>
+                    <label class="quiz-label"><input type="radio" name="tq18" value="1"> B. Host</label>
+                    <label class="quiz-label"><input type="radio" name="tq18" value="2"> C. Wire</label>
+                    <label class="quiz-label"><input type="radio" name="tq18" value="3"> D. Server</label>
+                </div>
+                <!-- Q20 -->
+                <div class="quiz-q" data-q="19">
+                    <p><b>20. The TCP/IP application layer is equivalent to:</b></p>
+                    <label class="quiz-label"><input type="radio" name="tq20" value="0"> A. Network layer</label>
+                    <label class="quiz-label"><input type="radio" name="tq20" value="1"> B. Transport layer</label>
+                    <label class="quiz-label"><input type="radio" name="tq20" value="2"> C. Physical + Data Link</label>
+                    <label class="quiz-label"><input type="radio" name="tq20" value="3"> D. Session + Presentation + App</label>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="checkTestMCQ()">Submit Section A Answers</button>
+            <div id="test-score-result" style="margin-top: 15px; font-weight: bold;"></div>
+
+            <hr style="margin: 30px 0; border: none; border-top: 1px solid rgba(0,0,0,0.15);">
+
+            <!-- Section B: Structured Questions -->
+            <h3>
+                <span class="lang-en">SECTION B: STRUCTURED QUESTIONS (20 MARKS)</span>
+                <span class="lang-cn">问答题部分（共 20 分）</span>
+            </h3>
+            
+            <div class="step">
+                <p><strong>QUESTION 1 &nbsp;(4 Marks)</strong><br>Explain the functions of the following layers in the OSI model:<br>a) Physical Layer (2 marks)<br>b) Data Link Layer (2 marks)</p>
+                <button class="btn" onclick="showCodeAns('tqb1')">Show Answer Scheme</button>
+                <div class="code-editor" id="code-ans-tqb1" style="display: none;">a) Physical Layer (2 Marks): 
+   Transmits raw, unstructured bit streams over a physical communication medium. Defines electrical, mechanical, and functional specifications of interfaces.
+b) Data Link Layer (2 Marks): 
+   Provides node-to-node frame delivery. Handles framing, physical addressing (MAC), flow control, and basic error detection.</div>
+            </div>
+
+            <div class="step">
+                <p><strong>QUESTION 2 &nbsp;(6 Marks)</strong><br>Distinguish between 'Analog Signals' and 'Digital Signals'. Provide ONE (1) example of where each is used.</p>
+                <button class="btn" onclick="showCodeAns('tqb2')">Show Answer Scheme</button>
+                <div class="code-editor" id="code-ans-tqb2" style="display: none;">- Analog Signals (3 Marks): 
+  Continuous wave signal that varies smoothly and constantly over time.
+  Example: Human voice traveling through telephone copper lines.
+- Digital Signals (3 Marks): 
+  Discrete voltage pulses that represent binary state levels (1s and 0s).
+  Example: Data transmission inside a computer bus or stored on a hard disk.</div>
+            </div>
+
+            <div class="step">
+                <p><strong>QUESTION 3 &nbsp;(6 Marks)</strong><br>Describe THREE (3) types of transmission impairments that can affect a signal during transmission.</p>
+                <button class="btn" onclick="showCodeAns('tqb3')">Show Answer Scheme</button>
+                <div class="code-editor" id="code-ans-tqb3" style="display: none;">1. Attenuation (2 Marks): 
+   Loss of signal strength or energy over distance as it propagates through media.
+2. Distortion (2 Marks): 
+   Change in signal wave shape or form due to different frequency components traveling at different speeds.
+3. Noise (2 Marks): 
+   Unwanted random external electrical signals corrupting the data (e.g. crosstalk or thermal noise).</div>
+            </div>
+
+            <div class="step">
+                <p><strong>QUESTION 4 &nbsp;(4 Marks)</strong><br>Compare 'Parallel Transmission' and 'Serial Transmission' based on speed, cost, and typical usage.</p>
+                <button class="btn" onclick="showCodeAns('tqb4')">Show Answer Scheme</button>
+                <div class="code-editor" id="code-ans-tqb4" style="display: none;">- Parallel Transmission:
+  Sends multiple bits simultaneously over separate channels. Fast, but expensive and limited to short distances.
+  Example: Internal computer buses.
+- Serial Transmission:
+  Sends bits sequentially one after another over a single link. Slower, but cheaper and highly reliable over long distances.
+  Example: USB cables, WAN links.</div>
+            </div>
+
+            <hr style="margin: 30px 0; border: none; border-top: 1px solid rgba(0,0,0,0.15);">
+
+            <!-- Section C: Essay Questions -->
+            <h3>
+                <span class="lang-en">SECTION C: ESSAY QUESTIONS (10 MARKS)</span>
+                <span class="lang-cn">应用论述题部分（共 10 分）</span>
+            </h3>
+
+            <div class="step">
+                <p><strong>QUESTION 1</strong><br>Network models are the foundation of data communication.<br>a) Illustrate the seven layers of the OSI Model in correct order. (7 Marks)<br>b) Discuss the concept of 'Encapsulation' and 'Decapsulation' as data moves through the layers of the TCP/IP suite. (3 Marks)</p>
+                <button class="btn" onclick="showCodeAns('tqc1')">Show Answer Scheme</button>
+                <div class="code-editor" id="code-ans-tqc1" style="display: none;">a) Seven layers of the OSI Model (7 Marks, 1 mark per correct layer in order):
+   7. Application Layer
+   6. Presentation Layer
+   5. Session Layer
+   4. Transport Layer
+   3. Network Layer
+   2. Data Link Layer
+   1. Physical Layer
+
+b) Encapsulation and Decapsulation Concept (3 Marks):
+   - Encapsulation (Source): 
+     As data moves down the TCP/IP stack from application to physical layers, each layer adds control headers (and trailers at Data Link) containing source/destination info.
+   - Decapsulation (Destination): 
+     As data moves back up the stack, each layer strips off its respective header, validates control info, and passes the payload to the layer above.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        // Continuous Assessment 2 MCQ Check
+        const answers = [0, 2, 1, 2, 1, 3, 1, 3, 3, 0, 3, 0, 0, 3, 3, 1, 1, 3, 0, 3];
+
+        function checkTestMCQ() {
+            let score = 0;
+            for (let i = 0; i < 20; i++) {
+                const selected = document.querySelector(`input[name="tq${i}"]:checked`);
+                if (selected && parseInt(selected.value) === answers[i]) {
+                    score++;
+                }
+            }
+            const res = document.getElementById('test-score-result');
+            res.innerHTML = `<span class='correct-ans'>Your Score: ${score} / 20 Marks (${(score/20*100).toFixed(0)}%)</span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

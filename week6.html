@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Data Transmissions - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 6: Data Transmissions</span>
+            <span class="lang-cn">第 6 周：数据传输</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'>
+                    <h3>1. Signals & Key Parameters (4.1)</h3>
+                    <p>Signals carry data over physical media using electromagnetic waves. Key parameters are:</p>
+                    <ul>
+                        <li><strong>Frequency:</strong> The rate of oscillation of a wave (cycles per second, Hz). Higher frequency allows faster data rate.</li>
+                        <li><strong>Bandwidth:</strong> The range of frequencies a channel can pass, directly proportional to channel capacity.</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. Transmission Impairments (4.2)</h3>
+                    <ul>
+                        <li><strong>Attenuation:</strong> The loss of signal strength or energy over distance as it travels through the transmission medium. Boosted by amplifiers (analog) or repeaters (digital).</li>
+                        <li><strong>Distortion:</strong> The change in the signal shape or wave format due to different frequency components traveling at different speeds (delay distortion).</li>
+                        <li><strong>Noise:</strong> Unwanted random signals that combine with the transmission signal, corrupting data (e.g. thermal noise, crosstalk).</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. Channel Capacity Theorems</h3>
+                    <ul>
+                        <li><strong>Nyquist Theorem (Noise-free channel):</strong> \(C = 2B \log_2(M)\) (where \(B\) is bandwidth, \(M\) is signal levels).</li>
+                        <li><strong>Shannon Theorem (Noisy channel):</strong> \(C = B \log_2(1 + \text{SNR})\) (where \(\text{SNR}\) is the signal-to-noise ratio).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'>
+                    <h3>1. 信号与关键参数 (4.1)</h3>
+                    <p>信号使用电磁波在物理介质上载送数据。其关键参数为：</p>
+                    <ul>
+                        <li><strong>频率 (Frequency)：</strong>波形振荡的速率（每秒循环次数，Hz）。频率越高，数据传输率越快。</li>
+                        <li><strong>带宽 (Bandwidth)：</strong>通道可以传输的频率范围，与通道数据承载容量成正比。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>2. 信号传输损耗 (4.2)</h3>
+                    <ul>
+                        <li><strong>衰减 (Attenuation)：</strong>信号在传输介质中传播时强度或能量的随距离减弱。可以通过放大器（模拟）或中继器（数字）来增强。</li>
+                        <li><strong>失真/畸变 (Distortion)：</strong>由于不同频率分量以不同速度传播（延迟畸变）导致的信号波形或格式的变化。</li>
+                        <li><strong>噪声 (Noise)：</strong>结合到传输信号中的无用随机信号，会导致数据损坏（例如热噪声、串扰）。</li>
+                    </ul>
+                </div>
+                <div class='step'>
+                    <h3>3. 信道容量定理</h3>
+                    <ul>
+                        <li><strong>奈奎斯特定理（无噪声信道）：</strong> \(C = 2B \log_2(M)\) （其中 \(B\) 为带宽， \(M\) 为信号电平数）。</li>
+                        <li><strong>香农定理（有噪声信道）：</strong> \(C = B \log_2(1 + \text{SNR})\) （其中 \(\text{SNR}\) 为信噪比）。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Attenuation and Noise -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Signal Attenuation & Noise</span>
+                <span class="lang-cn">概念可视化：信号衰减与噪声</span>
+            </h2>
+            <div class="lang-en"><p>This animation demonstrates a clean input wave degrading over distance due to attenuation (losing amplitude) and noise (acquiring random fluctuations).</p></div>
+            <div class="lang-cn"><p>此动画展示了干净的输入波形在传输距离中因衰减（振幅减小）和噪声（产生随机波动）而退化的过程。</p></div>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Axes -->
+                    <line x1="50" y1="125" x2="550" y2="125" stroke="#000" stroke-width="2"></line>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="300" y="240" text-anchor="middle">Transmission Distance</text>
+                    
+                    <!-- Wave 1: Clean Input -->
+                    <path d="M 50 125 Q 75 50 100 125 T 150 125 T 200 125" fill="none" stroke="#D81B60" stroke-width="3"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="120" y="40">Clean Signal</text>
+                    
+                    <!-- Wave 2: Attenuated -->
+                    <path d="M 220 125 Q 240 80 260 125 T 300 125 T 340 125" fill="none" stroke="#D81B60" stroke-width="2"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="280" y="70">Attenuated</text>
+                    
+                    <!-- Wave 3: Noisy & Distorted -->
+                    <path d="M 360 125 L 375 110 L 390 135 L 405 105 L 420 140 L 435 120 L 450 130 L 465 115 L 480 130 L 495 120 L 510 128 L 525 123 L 540 125" fill="none" stroke="#000000" stroke-width="2"></path>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="460" y="90">Noisy Signal</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>SNR to Decibels:</strong> Signal-to-Noise Ratio is often expressed in decibels. To convert: \(\text{SNR}_{\text{dB}} = 10 \log_{10}(\text{SNR})\). For example, a \(\text{SNR}\) of 1000 equals \(30\text{ dB}\).</li>
+                <li><strong>Nyquist vs Shannon:</strong> Use Nyquist when the question specifies the number of signaling states/levels (\(M\)) and assumes no noise. Use Shannon when the question specifies a signal-to-noise ratio (\(\text{SNR}\)) and noise is present.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>信噪比转分贝：</strong>信噪比通常以分贝表示。转换公式为： \(\text{SNR}_{\text{dB}} = 10 \log_{10}(\text{SNR})\)。例如， \(\text{SNR}\) 为 1000 等于 \(30\text{ dB}\)。</li>
+                <li><strong>奈奎斯特 vs 香农：</strong>当问题指定信号电平数 ( \(M\) ) 且假定无噪声时使用奈奎斯特。当问题指定信噪比 ( \(\text{SNR}\) ) 且存在噪声时使用香农。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Shannon Capacity Math -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Shannon Capacity Calculation Steps</span>
+                    <span class="lang-cn">练习 1：香农信道容量计算步骤</span>
+                </b></p>
+                <div class="lang-en"><p>Task: A channel has a bandwidth of 3000 Hz and a Signal-to-Noise ratio of 30 dB. Calculate the theoretical maximum channel capacity (\(C\)) in kbps using Shannon's theorem.</p></div>
+                <div class="lang-cn"><p>任务：某信道的带宽为 3000 Hz，信噪比为 30 dB。使用香农定理计算理论最大信道容量 ( \(C\) )，以 kbps 为单位。</p></div>
+                <button class="btn" onclick="showCodeAns('w6c0')">
+                    <span class="lang-en">Show Math Calculations</span>
+                    <span class="lang-cn">显示数学计算过程</span>
+                </button>
+                <div class='code-editor' id='code-ans-w6c0' style='display:none;'>[Step-by-Step Shannon Calculation]:
+Given:
+Bandwidth (B) = 3000 Hz
+SNR_dB = 30 dB
+
+1. Convert SNR from dB to absolute ratio:
+   SNR_dB = 10 * log10(SNR)
+   30 = 10 * log10(SNR)
+   3 = log10(SNR)
+   SNR = 10^3 = 1000
+
+2. Apply Shannon's Formula:
+   C = B * log2(1 + SNR)
+   C = 3000 * log2(1 + 1000)
+   C ≈ 3000 * log2(1001)
+   Since log2(1001) ≈ 9.967
+   C = 3000 * 9.967 ≈ 29,901 bps ≈ 29.9 kbps</div>
+            </div>
+
+            <!-- Exercise 2: Guided Media Specifications -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Guided Media (Copper vs. Fiber) Comparison</span>
+                    <span class="lang-cn">练习 2：有线介质（铜线与光纤）对比</span>
+                </b></p>
+                <div class="lang-en"><p>Task: Review the electrical and optical properties of Twisted Pair (Cat6a), Coaxial Cable (RG-6), and Single-Mode Fiber optic cables. Compare their typical bandwidth limits, max segment lengths before needing repeaters, and immunity to electromagnetic interference (EMI).</p></div>
+                <div class="lang-cn"><p>任务：查看双绞线 (Cat6a)、同轴电缆 (RG-6) 和单模光纤的电学和光学特性。对比它们典型的带宽限制、需要中继器之前的最大网段长度以及对电磁干扰 (EMI) 的抗干扰能力。</p></div>
+                <button class="btn" onclick="showCodeAns('w6c1')">
+                    <span class="lang-en">Show Solution Details</span>
+                    <span class="lang-cn">显示对比细节</span>
+                </button>
+                <div class='code-editor' id='code-ans-w6c1' style='display:none;'>[Physical Media Comparison Matrix]:
+1. Cat6a Twisted Pair:
+   - Bandwidth: up to 500 MHz (10 Gbps)
+   - Max Length: 100 meters
+   - EMI Immunity: Poor/Moderate (susceptible to crosstalk)
+2. RG-6 Coaxial:
+   - Bandwidth: up to 1 GHz
+   - Max Length: 500 meters
+   - EMI Immunity: Moderate (shielding provides protection)
+3. Single-Mode Fiber:
+   - Bandwidth: Almost unlimited (Tbps)
+   - Max Length: 40+ kilometers
+   - EMI Immunity: Complete (uses light signals, immune to EMI)</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Which transmission impairment is defined as the loss of signal strength or energy over distance?</span>
+                        <span class="lang-cn">哪种传输损耗被定义为信号强度或能量随距离减弱？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">Delay Distortion</span>
+                        <span class="lang-cn">延迟畸变</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Attenuation</span>
+                        <span class="lang-cn">衰减 (Attenuation)</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Describe the main characteristic of single-mode fiber optic cable.</span>
+                        <span class="lang-cn">描述单模光纤的特征。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">It uses a single ray of light path with a very narrow core.</span>
+                        <span class="lang-cn">它使用具有极细纤芯的单条光线路径。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">It propagates multiple light rays simultaneously.</span>
+                        <span class="lang-cn">它同时传播多条光线。</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Explain how Shannon's formula is applied to noisy communication channels.</span>
+                        <span class="lang-cn">解释如何将香农公式应用于存在噪声的通信信道。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">It calculates the theoretical maximum capacity based on bandwidth and SNR.</span>
+                        <span class="lang-cn">它根据带宽和信噪比计算理论最大信道容量。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">It calculates the exact signal voltage levels.</span>
+                        <span class="lang-cn">它计算精确的信号电压电平。</span>
+                    </label>
+                </div><div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">What is the absolute ratio value of a 20 dB Signal-to-Noise Ratio?</span>
+                        <span class="lang-cn">20 dB 信噪比的绝对比值是多少？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">100</span>
+                        <span class="lang-cn">100</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">20</span>
+                        <span class="lang-cn">20</span>
+                    </label>
+                </div>
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the transmission concept on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的传输概念与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="attenuation">Attenuation</div>
+                    <div class="match-btn match-term" data-key="crosstalk">Crosstalk</div>
+                    <div class="match-btn match-term" data-key="shannon">Shannon Capacity</div>
+                    <div class="match-btn match-term" data-key="nyquist">Nyquist Capacity</div>
+                    <div class="match-btn match-term" data-key="distortion">Distortion</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="crosstalk">
+                        <span class="lang-en">Interference from electromagnetic signals in adjacent wires</span>
+                        <span class="lang-cn">来自相邻导线中电磁信号的串扰干扰</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="shannon">
+                        <span class="lang-en">Theoretical maximum data rate limits for noisy channels</span>
+                        <span class="lang-cn">存在随机背景噪声信道的理论最大数据速率限制</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="attenuation">
+                        <span class="lang-en">Loss of signal strength or energy as it travels over distance</span>
+                        <span class="lang-cn">信号在传播距离中产生的强度或能量弱化</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="distortion">
+                        <span class="lang-en">The alteration of signal wave shape or format during transmission</span>
+                        <span class="lang-cn">传输过程中信号波形或格式发生的畸变改变</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="nyquist">
+                        <span class="lang-en">Theoretical maximum data rate limits for noise-free signals</span>
+                        <span class="lang-cn">无环境噪声信道下的理论最大数据速率限制</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+
+        <!-- Structured Questions Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Review Questions</span>
+                <span class="lang-cn">复习问答题</span>
+            </h2>
+            <div class='step'>
+                <p><b>Q1. Explain the differences between guided and unguided transmission media, providing two examples for each.</b></p>
+                <button class="btn" onclick="showCodeAns('w6sq1')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w6sq1' style='display:none;'>- Guided Media:
+  Physical transmission conduits that guide electromagnetic signals along a solid medium.
+  Examples: Twisted Pair (UTP/STP) cables, Fiber Optic cables, Coaxial cables.
+- Unguided Media:
+  Wireless mediums that broadcast electromagnetic signals through the air, water, or outer space.
+  Examples: Radio waves, Microwaves, Infrared waves.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q2. Describe the physical characteristics of coaxial cable and compare its performance to unshielded twisted pair (UTP) cable.</b></p>
+                <button class="btn" onclick="showCodeAns('w6sq2')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w6sq2' style='display:none;'>- Coaxial Cable Characteristics:
+  Consists of a central copper conductor, an insulating layer, a braided metal shield protecting against electromagnetic noise, and a plastic outer jacket.
+- Performance Comparison to UTP:
+  Coaxial cable supports higher bandwidth and lower noise susceptibility than UTP, but it is more expensive, heavier, and harder to install.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q3. Explain the relationship between wave frequency and transmission bandwidth rate in guided media.</b></p>
+                <button class="btn" onclick="showCodeAns('w6sq3')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w6sq3' style='display:none;'>- Frequency & Bandwidth Relationship:
+  Higher wave frequency allows higher bandwidth capacity because more signal state transitions can occur per second. Fiber-optic cables, operating at terahertz light frequencies, support gigabit-to-terabit rates, while copper cables operating at megahertz/gigahertz frequencies are limited by resistance and crosstalk.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 0) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 0) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 4</span>
+                <span class="lang-cn">得分：${score} / 4</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

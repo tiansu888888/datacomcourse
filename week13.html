@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 13: LAN Topologies & Project Submission - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 13: LAN Topologies & Project Submission</span>
+            <span class="lang-cn">第 13 周：局域网拓扑与项目提交</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. LAN Topologies (9.1 - 9.2)</h3>
+                    <ul>
+                        <li><strong>Bus Topology:</strong> All nodes connect to a single shared central cable. Requires terminators at each end. Simple but vulnerable to backbone cable failure and packet collisions.</li>
+                        <li><strong>Ring Topology:</strong> Nodes connect in a closed loop. Data passes token-by-token sequentially in one direction. Stable under heavy loads but a single node failure can break the ring.</li>
+                        <li><strong>Star Topology:</strong> Nodes connect to a central active Hub or Switch. The switch routes frames directly to target ports, eliminating collisions. Highly scalable and most common LAN topology today.</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. Media Access Control (MAC) (9.3)</h3>
+                    <ul>
+                        <li><strong>CSMA/CD (Carrier Sense Multiple Access with Collision Detection):</strong> Used in wired Ethernet. Devices listen to the wire before sending. If two send at once, they detect the collision, send a jam signal, and back off using an exponential random delay.</li>
+                        <li><strong>CSMA/CA (Collision Avoidance):</strong> Used in wireless networks (Wi-Fi). Since devices cannot listen while transmitting, they attempt to avoid collisions entirely by using Request to Send/Clear to Send (RTS/CTS) handshakes and ACK validation frames.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. 局域网拓扑 (9.1 - 9.2)</h3>
+                    <ul>
+                        <li><strong>总线型拓扑 (Bus)：</strong> 所有节点连接到单根共享的总线电缆。两端需要终端匹配器。简单，但极易受到主干电缆故障和数据包碰撞的影响。</li>
+                        <li><strong>环型拓扑 (Ring)：</strong> 节点连接成闭环。数据通过令牌在单向上依次传递。在高负载下较稳定，但单个节点损坏可能会破坏整个环路。</li>
+                        <li><strong>星型拓扑 (Star)：</strong> 节点连接到中央集线器或交换机。交换机将帧直接路由到目标端口，消除碰撞。扩展性极高，是当今最常用的局域网拓扑。</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. 介质访问控制 (MAC) (9.3)</h3>
+                    <ul>
+                        <li><strong>CSMA/CD（载波监听多路访问/冲突检测）：</strong> 用于有线以太网。设备在发送前监听导线。若两台设备同时发送，它们会检测到冲突，发送干扰信号，并使用指数退避算法进行随机等待。</li>
+                        <li><strong>CSMA/CA（冲突避免）：</strong> 用于无线网络 (Wi-Fi)。由于设备无法在发送时同时监听信道，因此通过使用请求发送/允许发送 (RTS/CTS) 握手和 ACK 确认帧来尽量避免冲突发生。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Topologies -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Star vs. Bus Topology</span>
+                <span class="lang-cn">概念可视化：星型与总线型拓扑</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Star Topology (Left) -->
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="100" y="30" text-anchor="middle">Star Topology</text>
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="30" rx="5" width="60" x="70" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="100" y="118" text-anchor="middle">Switch</text>
+                    
+                    <circle fill="#FFF" stroke="#000" stroke-width="2" r="15" cx="30" cy="70"></circle>
+                    <line x1="45" y1="80" x2="70" y2="105" stroke="#000000" stroke-width="2"></line>
+                    <circle fill="#FFF" stroke="#000" stroke-width="2" r="15" cx="170" cy="70"></circle>
+                    <line x1="155" y1="80" x2="130" y2="105" stroke="#000000" stroke-width="2"></line>
+                    <circle fill="#FFF" stroke="#000" stroke-width="2" r="15" cx="100" cy="180"></circle>
+                    <line x1="100" y1="165" x2="100" y2="130" stroke="#000000" stroke-width="2"></line>
+                    
+                    <!-- Bus Topology (Right) -->
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="450" y="30" text-anchor="middle">Bus Topology</text>
+                    <line x1="330" y1="120" x2="570" y2="120" stroke="#000000" stroke-width="5" id="busLine"></line>
+                    <text fill="#000000" font-family="Arial" font-size="9" font-weight="bold" x="310" y="125" text-anchor="middle">Terminator</text>
+                    <text fill="#000000" font-family="Arial" font-size="9" font-weight="bold" x="590" y="125" text-anchor="middle">Terminator</text>
+                    
+                    <circle fill="#FFF" stroke="#000" stroke-width="2" r="15" cx="370" cy="70"></circle>
+                    <line x1="370" y1="85" x2="370" y2="120" stroke="#000000" stroke-width="2"></line>
+                    <circle fill="#FFF" stroke="#000" stroke-width="2" r="15" cx="450" cy="70"></circle>
+                    <line x1="450" y1="85" x2="450" y2="120" stroke="#000000" stroke-width="2"></line>
+                    <circle fill="#FFF" stroke="#000" stroke-width="2" r="15" cx="530" cy="70"></circle>
+                    <line x1="530" y1="85" x2="530" y2="120" stroke="#000000" stroke-width="2"></line>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>CSMA/CD vs CSMA/CA:</strong> Remember CD is for Collision <strong>Detection</strong> (Wired, e.g. IEEE 802.3 Ethernet). CA is for Collision <strong>Avoidance</strong> (Wireless, e.g. IEEE 802.11 Wi-Fi).</li>
+                <li><strong>Switch forwarding:</strong> A network Switch operates at Layer 2 (Data Link) and builds a MAC address table to forward frames selectively, unlike a passive Hub which floods all ports.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>CSMA/CD 与 CSMA/CA：</strong> 记住 CD 代表冲突<strong>检测</strong>（有线网络，如 IEEE 802.3 以太网）。CA 代表冲突<strong>避免</strong>（无线网络，如 IEEE 802.11 Wi-Fi）。</li>
+                <li><strong>交换机转发原理：</strong> 网络交换机工作在第二层（数据链路层），并通过构建 MAC 地址表来进行选择性地帧转发，而不像无源集线器 (Hub) 那样广播泛洪到所有端口。</li>
+            </ul></div>
+        </div>
+
+        <!-- Continuous Assessment: Group Project (30%) Details -->
+        <div class="card" style="border: 2px solid var(--pastel-lavender); background: rgba(195, 177, 225, 0.35);">
+            <h2>
+                <span class="lang-en">Continuous Assessment: Group Project Solution (30% Weight)</span>
+                <span class="lang-cn">持续性评估：小组项目方案 (权重 30%)</span>
+            </h2>
+            <div class="lang-en">
+                <p><strong>Scenario:</strong> You are Network Consultants designing a new branch network layout for <strong>'NexGen Logistics'</strong>. The branch contains 30 employees across 3 departments: Administration (10 users), Operations (15 users), and IT Support (5 users). Given the address space <code>192.168.50.0/24</code>, design a Variable Length Subnet Mask (VLSM) scheme.</p>
+            </div>
+            <div class="lang-cn">
+                <p><strong>场景背景：</strong> 你们是为 <strong>'NexGen Logistics'</strong> 设计新分部网络的网络顾问。分部内共有 30 名员工，分布在 3 个部门：行政部 (10人)、业务部 (15人) 和 IT 支持部 (5人)。给定 IP 地址空间 <code>192.168.50.0/24</code>，设计可变长子网掩码 (VLSM) 划分方案。</p>
+            </div>
+
+            <!-- Subnetting Scheme -->
+            <div class="step">
+                <h3>
+                    <span class="lang-en">Step-by-Step VLSM Subnetting Scheme Calculation</span>
+                    <span class="lang-cn">VLSM 子网划分步骤与计算</span>
+                </h3>
+                <p>
+                    <span class="lang-en">1. Sort subnets from largest host requirement to smallest: Operations (15 users) → Admin (10 users) → IT Support (5 users).</span>
+                    <span class="lang-cn">1. 按照主机数需求由大到小对子网进行排序：业务部（15台） → 行政部（10台） → IT 支持部（5台）。</span>
+                </p>
+                
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(255,255,255,0.5); border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden; text-align: left;">
+                    <thead>
+                        <tr style="background: var(--pastel-lavender); border-bottom: 2px solid var(--glass-border);">
+                            <th style="padding: 10px; font-weight: bold;">Department</th>
+                            <th style="padding: 10px; font-weight: bold;">Hosts Req</th>
+                            <th style="padding: 10px; font-weight: bold;">Subnet Size</th>
+                            <th style="padding: 10px; font-weight: bold;">Subnet Mask</th>
+                            <th style="padding: 10px; font-weight: bold;">Network ID</th>
+                            <th style="padding: 10px; font-weight: bold;">Usable Host Range</th>
+                            <th style="padding: 10px; font-weight: bold;">Broadcast Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--glass-border);">
+                            <td style="padding: 10px; font-weight: 600;">Operations</td>
+                            <td style="padding: 10px;">15</td>
+                            <td style="padding: 10px;">32 (/27)</td>
+                            <td style="padding: 10px;">255.255.255.224</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.0</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.1 - .30</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.31</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--glass-border);">
+                            <td style="padding: 10px; font-weight: 600;">Administration</td>
+                            <td style="padding: 10px;">10</td>
+                            <td style="padding: 10px;">16 (/28)</td>
+                            <td style="padding: 10px;">255.255.255.240</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.32</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.33 - .46</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.47</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; font-weight: 600;">IT Support</td>
+                            <td style="padding: 10px;">5</td>
+                            <td style="padding: 10px;">8 (/29)</td>
+                            <td style="padding: 10px;">255.255.255.248</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.48</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.49 - .54</td>
+                            <td style="padding: 10px; font-family: monospace;">192.168.50.55</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Cloud Computing Strategy -->
+            <div class="step">
+                <h3>
+                    <span class="lang-en">Cloud Computing & Network Strategy Recommendation</span>
+                    <span class="lang-cn">云计算与网络策略建议</span>
+                </h3>
+                <div class="lang-en">
+                    <ul>
+                        <li><strong>Cloud Model Selection (SaaS):</strong> We recommend a <strong>SaaS (Software as a Service)</strong> model for general business applications (e.g. cloud CRM, email, file storage). This minimizes the initial capital cost for NexGen Logistics since they do not need to purchase servers or hire large maintenance crews.</li>
+                        <li><strong>VoIP Solution:</strong> Using VoIP over internet connections enables cheap, scalable branch telephony without telephone copper runs.</li>
+                        <li><strong>VPN Secure Access:</strong> Implement an IPsec client-to-site VPN to allow administrators and managers to securely access the private company intranet resources when working remotely.</li>
+                    </ul>
+                </div>
+                <div class="lang-cn">
+                    <ul>
+                        <li><strong>云模型选择 (SaaS)：</strong> 我们建议对于通用业务应用采用 <strong>SaaS（软件即服务）</strong> 模型（例如云端 CRM、电子邮件、文件协作）。这最大程度地减少了 NexGen Logistics 新分部的初始硬件投资成本，无需本地购置昂贵服务器和配置专属运维。</li>
+                        <li><strong>VoIP 方案：</strong> 使用基于互联网的 VoIP 服务可以实现廉价、高扩展的分部电话通信，避免铺设专门的模拟电话线缆。</li>
+                        <li><strong>VPN 安全访问：</strong> 实施 IPsec 客户端到站点 VPN，以允许行政管理人员在远程办公时安全访问公司私有的内网文件资源。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Star Topology Switch verification -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Inspecting Switch MAC Address Table</span>
+                    <span class="lang-cn">练习 1：查看交换机 MAC 地址表</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to analyze:</b></p>
+                    <ol>
+                        <li>In Cisco Packet Tracer, connect PC0, PC1, and PC2 to Switch0's FastEthernet 0/1, 0/2, and 0/3 ports.</li>
+                        <li>Configure PC0 with IP `192.168.1.10`, PC1 with `192.168.1.11`, and PC2 with `192.168.1.12`.</li>
+                        <li>Open PC0 command prompt. Send a ping: <code>ping 192.168.1.11</code>.</li>
+                        <li>Go to Switch0 -> click the **CLI** tab -> press Enter.</li>
+                        <li>Type <code>enable</code> to enter privileged mode, then type <code>show mac address-table</code>.</li>
+                        <li>Note how the switch has dynamically associated the MAC addresses of PC0 and PC1 with ports Fa0/1 and Fa0/2. Note that PC2's MAC address is NOT in the table yet because it has not transmitted any frames.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>分析步骤：</b></p>
+                    <ol>
+                        <li>在 Cisco Packet Tracer 中，将 PC0、PC1 和 PC2 分别连接到 Switch0 的 FastEthernet 0/1、0/2 和 0/3 接口。</li>
+                        <li>为 PC0 配置 IP `192.168.1.10`，PC1 配置 `192.168.1.11`，PC2 配置 `192.168.1.12`。</li>
+                        <li>打开 PC0 命令提示符。执行 ping 命令： <code>ping 192.168.1.11</code>。</li>
+                        <li>进入 Switch0 -> 点击 **CLI** 选项卡 -> 按回车。</li>
+                        <li>输入 <code>enable</code> 进入特权模式，然后输入 <code>show mac address-table</code>。</li>
+                        <li>观察交换机如何自动将 PC0 和 PC1 的物理 MAC 地址关联至 Fa0/1 和 Fa0/2 端口。注意，PC2 的 MAC 地址尚未列出，因为其尚未向网络发送任何帧数据。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w13c0')">
+                    <span class="lang-en">Show MAC Table Output</span>
+                    <span class="lang-cn">显示 MAC 地址表输出</span>
+                </button>
+                <div class='code-editor' id='code-ans-w13c0' style='display:none;'>Switch# show mac address-table
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+   1    0001.c7e6.2001    DYNAMIC     Fa0/1
+   1    0001.c7e6.2002    DYNAMIC     Fa0/2
+Total Mac Addresses for this criterion: 2</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 (from Set A MCQ 35) -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Which LAN topology connects all client devices to a single shared central backbone cable?</span>
+                        <span class="lang-cn">哪种局域网拓扑将所有客户端设备连接到单根共享的中央主干电缆？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">Star Topology</span>
+                        <span class="lang-cn">星型拓扑</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Bus Topology</span>
+                        <span class="lang-cn">总线型拓扑</span>
+                    </label>
+                </div>
+                <!-- Q2 (from Set A MCQ 36) -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">What is the media access control mechanism used in wired IEEE 802.3 Ethernet?</span>
+                        <span class="lang-cn">有线 IEEE 802.3 以太网中使用的介质访问控制机制是什么？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">CSMA/CD</span>
+                        <span class="lang-cn">CSMA/CD</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">CSMA/CA</span>
+                        <span class="lang-cn">CSMA/CA</span>
+                    </label>
+                </div>
+                <!-- Q3 (from Set A MCQ 37) -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">A network Switch operates at which Layer of the OSI Model?</span>
+                        <span class="lang-cn">网络交换机工作在 OSI 模型的哪一层？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">Layer 1 (Physical)</span>
+                        <span class="lang-cn">第一层 (物理层)</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">Layer 2 (Data Link)</span>
+                        <span class="lang-cn">第二层 (数据链路层)</span>
+                    </label>
+                </div>
+                <!-- Q4 (from Set A MCQ 38) -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Switches make frame forwarding decisions based on which address?</span>
+                        <span class="lang-cn">交换机基于什么地址做出数据帧转发决策？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">Destination MAC address</span>
+                        <span class="lang-cn">目的 MAC 地址</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">Destination IP address</span>
+                        <span class="lang-cn">目的 IP 地址</span>
+                    </label>
+                </div>
+                <!-- Q5 (from Set B MCQ 35) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Why does a star topology offer higher operational reliability than a bus topology?</span>
+                        <span class="lang-cn">为什么星型拓扑比总线型拓扑具有更高的运行可靠性？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">A single cable failure only affects one node, whereas a central backbone break drops the entire bus.</span>
+                        <span class="lang-cn">单一线缆故障仅影响一个节点，而总线主干断开会导致整个网络瘫痪。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">Star topology requires significantly less physical cabling.</span>
+                        <span class="lang-cn">星型拓扑所需的物理布线显著减少。</span>
+                    </label>
+                </div>
+                <!-- Q6 (from Set B MCQ 36) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">How does an Ethernet switch dynamically build its MAC address table?</span>
+                        <span class="lang-cn">以太网交换机如何动态构建其 MAC 地址表？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">By copying default gateway settings from local hosts.</span>
+                        <span class="lang-cn">通过从本地主机复制默认网关设置。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">By learning the source MAC address of incoming frames on each port.</span>
+                        <span class="lang-cn">通过学习每个端口上入站数据帧的源 MAC 地址。</span>
+                    </label>
+                </div>
+                <!-- Q7 (from Set B MCQ 37) -->
+                <div class='quiz-q'>
+                    <p><b>7. 
+                        <span class="lang-en">Describe how a sender transmits under the CSMA/CD protocol.</span>
+                        <span class="lang-cn">描述发送端在 CSMA/CD 协议下如何传输。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q6' value='0'>
+                        <span class="lang-en">Sender listens to the channel, transmits if idle, listens for collisions, and sends a jam signal if a collision is detected.</span>
+                        <span class="lang-cn">发送方监听信道，空闲则发送，监听冲突，发现冲突则发送阻塞信号。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q6' value='1'>
+                        <span class="lang-en">Sender requests the channel using control frames before transmitting.</span>
+                        <span class="lang-cn">发送方在发送前使用控制帧申请信道。</span>
+                    </label>
+                </div>
+                <!-- Q8 (from Set B MCQ 38) -->
+                <div class='quiz-q'>
+                    <p><b>8. 
+                        <span class="lang-en">How does the CSMA/CA protocol attempt to avoid collisions in wireless networks?</span>
+                        <span class="lang-cn">CSMA/CA 协议如何试图避免无线网络中的碰撞？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q7' value='0'>
+                        <span class="lang-en">By sending a jam signal immediately upon detecting traffic.</span>
+                        <span class="lang-cn">在检测到流量时立即发送阻塞信号。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q7' value='1'>
+                        <span class="lang-en">By listening to the channel and using control frames like RTS/CTS before transmitting.</span>
+                        <span class="lang-cn">在发送前监听信道并使用如 RTS/CTS 等控制帧。</span>
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the LAN concept on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的局域网概念与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="star">Star Topology</div>
+                    <div class="match-btn match-term" data-key="bus">Bus Topology</div>
+                    <div class="match-btn match-term" data-key="csmacd">CSMA/CD</div>
+                    <div class="match-btn match-term" data-key="csmaca">CSMA/CA</div>
+                    <div class="match-btn match-term" data-key="switch">Switch Forwarding</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="csmacd">
+                        <span class="lang-en">Collision detection mechanism used in wired Ethernet lines</span>
+                        <span class="lang-cn">用于有线以太网线路的碰撞检测多路介质访问机制</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="star">
+                        <span class="lang-en">Nodes connect to a central active Switch routing frames directly</span>
+                        <span class="lang-cn">所有子节点连接到一个中央活动交换机设备以路由帧</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="bus">
+                        <span class="lang-en">Nodes connect to a single central shared cable with terminators</span>
+                        <span class="lang-cn">所有端节点连接到带有物理终结匹配器的单根总线电缆</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="switch">
+                        <span class="lang-en">Uses a dynamic MAC address table to forward frames selectively</span>
+                        <span class="lang-cn">利用动态维护的 MAC 地址表对网络帧进行选择性独立转发</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="csmaca">
+                        <span class="lang-en">Collision avoidance mechanism used in wireless Wi-Fi networks</span>
+                        <span class="lang-cn">用于无线 Wi-Fi 频段的碰撞避免多路介质访问机制</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+
+        <!-- Structured Questions Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Review Questions</span>
+                <span class="lang-cn">复习问答题</span>
+            </h2>
+            <div class='step'>
+                <p><b>Q1. Describe the Bus topology and Ring topology, highlighting one advantage and one disadvantage for each.</b></p>
+                <button class="btn" onclick="showCodeAns('w13sq1')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w13sq1' style='display:none;'>- Bus Topology:
+  All nodes connect to a single central shared cable with terminators.
+  Advantage: Simple, cheap, and easy to deploy.
+  Disadvantage: A single break in the backbone cable disables the entire network.
+- Ring Topology:
+  Nodes connect in a closed circular loop. Data passes token-by-token.
+  Advantage: Performs well under heavy loads without collisions.
+  Disadvantage: A break in the circular loop or a single node failure breaks the entire network.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q2. Explain the main characteristics of Ethernet networks and how they handle access to the shared transmission medium.</b></p>
+                <button class="btn" onclick="showCodeAns('w13sq2')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w13sq2' style='display:none;'>- Ethernet characteristics:
+  Wired LAN standard (IEEE 802.3) operating primarily at Layer 1 (Physical) and Layer 2 (Data Link). It uses MAC addressing to identify interfaces and formats data into frames.
+- Medium Access Control (CSMA/CD):
+  Ethernet handles shared medium access using Carrier Sense Multiple Access with Collision Detection (CSMA/CD). Before transmitting, a station listens to the medium; if idle, it transmits. If a collision is detected, the transmitting stations halt, send a jam signal, and wait a random backoff time before retransmitting.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q3. Design and contrast Star and Mesh topologies, discussing their redundancy and deployment tradeoffs.</b></p>
+                <button class="btn" onclick="showCodeAns('w13sq3')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w13sq3' style='display:none;'>- Star Topology Design:
+  All devices connect to a central active node (switch or hub) via point-to-point links.
+  - Redundancy: Low (no redundant paths; central node is a single point of failure).
+  - Tradeoffs: Easy to install, reconfigure, and troubleshoot; cost-efficient because it only requires N cables for N devices.
+- Mesh Topology Design:
+  Every device has dedicated point-to-point links to every other device (Full Mesh: N(N-1)/2 physical links).
+  - Redundancy: High (multiple redundant paths; if one link fails, traffic is rerouted).
+  - Tradeoffs: Highly secure and robust, but extremely expensive, difficult to configure, and requires significant space for physical cabling.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 0) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 1) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 0) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 0) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 1) score++;
+
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if (q6 && parseInt(q6.value) === 0) score++;
+
+            const q7 = document.querySelector('input[name="q7"]:checked');
+            if (q7 && parseInt(q7.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 8</span>
+                <span class="lang-cn">得分：${score} / 8</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

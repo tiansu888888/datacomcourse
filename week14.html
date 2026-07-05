@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 14: LAN Devices & Final Exam Prep - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255, 255, 255, 0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 20px; }
+        .quiz-label { display: block; padding: 8px 12px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 8px; border: 1px solid transparent; font-weight: 600; font-size: 1.05rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 14: LAN Devices & Final Exam Prep</span>
+            <span class="lang-cn">第 14 周：局域网设备与期末模拟</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. LAN System Devices (9.4)</h3>
+                    <ul>
+                        <li><strong>Network Interface Card (NIC):</strong> Physical hardware connecting a computer to the transmission medium, containing a unique physical 48-bit MAC address.</li>
+                        <li><strong>Hub (Layer 1 - Physical):</strong> Replicates incoming signals to all output ports, creating a single shared collision domain. Inefficient.</li>
+                        <li><strong>Switch (Layer 2 - Data Link):</strong> Learns MAC addresses of connected devices and selectively forwards frames to target ports. Splits collision domains.</li>
+                        <li><strong>Router (Layer 3 - Network):</strong> Uses logical IP addresses to route packets between different subnets/networks. Splits broadcast domains.</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. WAN and Wireless Networks (Chapter 10 Intro)</h3><p>Wide Area Networks (WANs) span large geographical distances, connecting distant LANs using telecom provider lines. Wireless Local Area Networks (WLANs) transmit data packets over-the-air using radio waves (IEEE 802.11 Wi-Fi standard) and access points (APs).</p></div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. 局域网系统设备 (9.4)</h3>
+                    <ul>
+                        <li><strong>网卡 (NIC)：</strong> 将计算机连接到传输介质的物理硬件，包含唯一的物理 48 位 MAC 地址。</li>
+                        <li><strong>集线器 (Hub)（第一层 - 物理层）：</strong> 将输入信号复制转发到所有输出端口，形成单个共享冲突域。效率极低。</li>
+                        <li><strong>交换机 (Switch)（第二层 - 数据链路层）：</strong> 学习连接设备的 MAC 地址，并将数据帧选择性地转发到目标端口。划分冲突域。</li>
+                        <li><strong>路由器 (Router)（第三层 - 网络层）：</strong> 使用逻辑 IP 地址在不同子网/网络之间路由数据包。划分广播域。</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. 广域网与无线网络 (第 10 章导论)</h3><p>广域网 (WAN) 跨越较大的地理距离，使用电信提供商的线路连接遥远的局域网。无线局域网 (WLAN) 使用无线电波（IEEE 802.11 Wi-Fi 标准）和接入点 (AP) 在空中传输数据包。</p></div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Packet Forwarding -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Layer 2 vs. Layer 3 Forwarding</span>
+                <span class="lang-cn">概念可视化：第二层与第三层转发</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Host A -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="5" width="80" x="20" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="60" y="125" text-anchor="middle">Host A</text>
+                    <text fill="#000000" font-family="Arial" font-size="9" font-weight="bold" x="60" y="160" text-anchor="middle">192.168.1.10</text>
+                    
+                    <!-- Switch 1 (L2) -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="5" width="80" x="160" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="200" y="125" text-anchor="middle">Switch 1 (L2)</text>
+                    
+                    <!-- Router (L3) -->
+                    <circle fill="url(#navyGrad)" stroke="#000" stroke-width="2" r="30" cx="320" cy="120"></circle>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="320" y="125" text-anchor="middle">Router (L3)</text>
+                    
+                    <!-- Switch 2 (L2) -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="5" width="80" x="420" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="460" y="125" text-anchor="middle">Switch 2 (L2)</text>
+                    
+                    <!-- Host B -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="40" rx="5" width="80" x="500" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="540" y="125" text-anchor="middle">Host B</text>
+                    <text fill="#000000" font-family="Arial" font-size="9" font-weight="bold" x="540" y="160" text-anchor="middle">192.168.2.20</text>
+                    
+                    <!-- Connecting lines -->
+                    <path d="M 100 120 L 160 120" fill="none" stroke="#000000" stroke-width="2" id="line1"></path>
+                    <path d="M 240 120 L 290 120" fill="none" stroke="#000000" stroke-width="2" id="line2"></path>
+                    <path d="M 350 120 L 420 120" fill="none" stroke="#000000" stroke-width="2" id="line3"></path>
+                    <path d="M 500 120 L 540 120" fill="none" stroke="#000000" stroke-width="2" id="line4"></path>
+                    
+                    <!-- Packet motion -->
+                    <circle fill="#D81B60" r="6" cx="100" cy="120">
+                        <animate attributeName="cx" values="100;160;290;420;500" dur="5s" repeatCount="indefinite"></animate>
+                    </circle>
+                    
+                    <!-- Header Info representation -->
+                    <rect fill="rgba(255,255,255,0.8)" stroke="#000" height="40" width="200" x="200" y="195"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="10" font-weight="bold" x="300" y="212" text-anchor="middle">Dest IP: 192.168.2.20 (Constant)</text>
+                    <text fill="#D81B60" font-family="Arial" font-size="9" font-weight="bold" x="300" y="228" text-anchor="middle">Dest MAC: Rewritten at each router hop</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>MAC vs IP roles in forwarding:</strong> When a router forwards a packet from one subnet to another, it rewrites the destination MAC address to the next-hop node's MAC address, while keeping the destination IP address completely unchanged.</li>
+                <li><strong>Broadcast vs Collision domains:</strong> A Switch splits collision domains (each port is its own domain) but maintains a single broadcast domain. A Router splits broadcast domains (interfaces drop incoming LAN broadcasts).</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>转发中 MAC 与 IP 的角色变化：</strong> 当路由器将数据包从一个子网转发到另一个子网时，它会将目的 MAC 地址重写为下一跳节点的 MAC 地址，但保持目的 IP 地址完全不变。</li>
+                <li><strong>广播域与冲突域：</strong> 交换机划分了冲突域（每个端口都是独立的物理冲突域），但保留了单个广播域。路由器则能够划分广播域（接口默认丢弃入站的局域网广播数据包）。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Subnet Connection via Router -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Inter-Subnet Routing Configuration</span>
+                    <span class="lang-cn">练习 1：子网间路由配置</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to configure:</b></p>
+                    <ol>
+                        <li>In Packet Tracer, place a 2911 Router. Connect GigabitEthernet 0/0 to Switch1 (LAN1: `192.168.1.0/24`) and GigabitEthernet 0/1 to Switch2 (LAN2: `192.168.2.0/24`).</li>
+                        <li>Configure interface IP addresses on the Router:
+                            <pre class="code-editor">Router# configure terminal
+Router(config)# interface gigabitEthernet 0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# no shutdown
+Router(config-if)# interface gigabitEthernet 0/1
+Router(config-if)# ip address 192.168.2.1 255.255.255.0
+Router(config-if)# no shutdown</pre>
+                        </li>
+                        <li>Configure static IPs on PC-A in LAN1 (IP: `192.168.1.10`, gateway `192.168.1.1`) and PC-B in LAN2 (IP: `192.168.2.20`, gateway `192.168.2.1`).</li>
+                        <li>Click PC-A -> Desktop -> Command Prompt. Run a trace route: <code>tracert 192.168.2.20</code>. Verify that the first hop hits the gateway router interface (`192.168.1.1`).</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>配置步骤：</b></p>
+                    <ol>
+                        <li>在 Packet Tracer 中，放置一个 2911 路由器。将 GigabitEthernet 0/0 连接到 Switch1（局域网1: `192.168.1.0/24`），将 GigabitEthernet 0/1 连接到 Switch2（局域网2: `192.168.2.0/24`）。</li>
+                        <li>在路由器上配置接口 IP 地址：
+                            <pre class="code-editor">Router# configure terminal
+Router(config)# interface gigabitEthernet 0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# no shutdown
+Router(config-if)# interface gigabitEthernet 0/1
+Router(config-if)# ip address 192.168.2.1 255.255.255.0
+Router(config-if)# no shutdown</pre>
+                        </li>
+                        <li>为局域网1中的 PC-A 配置 IP `192.168.1.10`，默认网关 `192.168.1.1`；为局域网2中的 PC-B 配置 IP `192.168.2.20`，默认网关 `192.168.2.1`。</li>
+                        <li>在 PC-A 的命令行中执行路由跟踪： <code>tracert 192.168.2.20</code>。验证第一跳是否经过网关接口 IP `192.168.1.1`。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w14c0')">
+                    <span class="lang-en">Show Router Route Table</span>
+                    <span class="lang-cn">显示路由器路由表</span>
+                </button>
+                <div class='code-editor' id='code-ans-w14c0' style='display:none;'>Router# show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       ...
+Gateway of last resort is not set
+
+C    192.168.1.0/24 is directly connected, GigabitEthernet0/0
+C    192.168.2.0/24 is directly connected, GigabitEthernet0/1</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Which network device operates at Layer 3 (Network Layer) and routes packets using IP addresses?</span>
+                        <span class="lang-cn">哪种网络设备工作在第三层（网络层），并使用 IP 地址路由数据包？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">Switch</span>
+                        <span class="lang-cn">交换机</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Router</span>
+                        <span class="lang-cn">路由器</span>
+                    </label>
+                </div>
+                <!-- Q2 -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">What happens to the source/destination MAC addresses when a packet passes through a router?</span>
+                        <span class="lang-cn">数据包通过路由器时，源/目的 MAC 地址会发生什么变化？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">They remain completely unchanged.</span>
+                        <span class="lang-cn">它们保持完全不变。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">They are rewritten with next-hop MAC addresses at each routing hop.</span>
+                        <span class="lang-cn">它们在每个路由跳步上被重写为下一跳的 MAC 地址。</span>
+                    </label>
+                </div>
+                <!-- Q3 -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Which device replicates all incoming traffic to all output ports, creating a single collision domain?</span>
+                        <span class="lang-cn">哪种设备将所有输入流量复制发送到所有输出端口，从而导致单个共享的冲突域？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">Hub</span>
+                        <span class="lang-cn">集线器 (Hub)</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">Switch</span>
+                        <span class="lang-cn">交换机</span>
+                    </label>
+                </div>
+                <!-- Q4 -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">A Switch splits which domain type to optimize network performance?</span>
+                        <span class="lang-cn">交换机划分哪种域以优化网络性能？</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">Broadcast Domain</span>
+                        <span class="lang-cn">广播域</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">Collision Domain</span>
+                        <span class="lang-cn">冲突域 (Collision Domain)</span>
+                    </label>
+                </div>
+                <!-- Q5 (from Set A MCQ 39) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Identify the official IEEE standard number designated for Wireless Local Area Networks (WLANs).</span>
+                        <span class="lang-cn">识别指定用于无线局域网 (WLAN) 的官方 IEEE 标准号。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">IEEE 802.3</span>
+                        <span class="lang-cn">IEEE 802.3</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">IEEE 802.11</span>
+                        <span class="lang-cn">IEEE 802.11</span>
+                    </label>
+                </div>
+                <!-- Q6 (from Set A MCQ 40) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">Identify which wireless security protocol provides the highest level of encryption and protection today.</span>
+                        <span class="lang-cn">识别如今提供最高级别加密和保护的无线安全协议。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">WPA3</span>
+                        <span class="lang-cn">WPA3</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">WEP</span>
+                        <span class="lang-cn">WEP</span>
+                    </label>
+                </div>
+                <!-- Q7 (from Set B MCQ 39) -->
+                <div class='quiz-q'>
+                    <p><b>7. 
+                        <span class="lang-en">Explain how the CSMA/CA protocol prevents collisions in wireless networks.</span>
+                        <span class="lang-cn">解释 CSMA/CA 协议如何防止无线网络中的冲突。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q6' value='0'>
+                        <span class="lang-en">By forcing nodes to wait a random backoff time if the channel is busy before transmitting.</span>
+                        <span class="lang-cn">通过强制节点在信道忙时等待随机回退时间然后再发送。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q6' value='1'>
+                        <span class="lang-en">By sending a jam signal immediately upon detecting traffic.</span>
+                        <span class="lang-cn">在检测到流量时立即发送阻塞信号。</span>
+                    </label>
+                </div>
+                <!-- Q8 (from Set B MCQ 40) -->
+                <div class='quiz-q'>
+                    <p><b>8. 
+                        <span class="lang-en">Describe the primary operational function of an Access Point in wireless LAN networks.</span>
+                        <span class="lang-cn">描述接入点 (AP) 在无线局域网中的主要运行功能。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q7' value='0'>
+                        <span class="lang-en">It assigns dynamic IP addresses to clients.</span>
+                        <span class="lang-cn">它为客户端分配动态 IP 地址。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q7' value='1'>
+                        <span class="lang-en">It bridges wireless client traffic to a wired LAN backbone.</span>
+                        <span class="lang-cn">它将无线客户端的流量桥接到有线局域网骨干网。</span>
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the device on the left with its operational Layer of the OSI Model on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的设备与右侧其工作的 OSI 模型层进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="hub">Active Hub</div>
+                    <div class="match-btn match-term" data-key="switch">Layer 2 Switch</div>
+                    <div class="match-btn match-term" data-key="router">Network Router</div>
+                    <div class="match-btn match-term" data-key="nic">Ethernet NIC</div>
+                    <div class="match-btn match-term" data-key="bridge">Network Bridge</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="switch">
+                        <span class="lang-en">Operates at Layer 2, filters frames based on MAC address table</span>
+                        <span class="lang-cn">工作在数据链路层，通过学习并基于 MAC 地址表有选择地转发数据帧</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="nic">
+                        <span class="lang-en">Hardware containing a unique physical 48-bit MAC address burned-in</span>
+                        <span class="lang-cn">包含全球唯一物理烧录的 48 位以太网 MAC 地址的网卡硬件</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="router">
+                        <span class="lang-en">Operates at Layer 3, routes packets between subnets using IP addresses</span>
+                        <span class="lang-cn">工作在网络层，根据目的 IP 逻辑网络地址在各局域子网间路由数据包</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="hub">
+                        <span class="lang-en">Operates at Layer 1, floods incoming electrical signals to all ports</span>
+                        <span class="lang-cn">工作在物理层，简单地将输入的电信号广播泛洪转发至其他所有端口</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="bridge">
+                        <span class="lang-en">Operates at Layer 2, connects and segments two local LAN sections</span>
+                        <span class="lang-cn">工作在数据链路层，连接并根据 MAC 过滤规则隔离两个本地局域网段</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+
+        <!-- Structured Questions Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Review Questions</span>
+                <span class="lang-cn">复习问答题</span>
+            </h2>
+            <div class='step'>
+                <p><b>Q1. Explain how a network bridge differs from a simple repeater in connecting LAN segments.</b></p>
+                <button class="btn" onclick="showCodeAns('w14sq1')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w14sq1' style='display:none;'>- Repeater:
+  Operates at Layer 1 (Physical layer). It only regenerates incoming electrical signals to extend physical cabling distance, and does not inspect frame headers or filter traffic.
+- Network Bridge:
+  Operates at Layer 2 (Data Link layer). It inspects destination MAC addresses of frames and dynamically filters traffic, forwarding frames to other segments only when necessary to reduce collision domain size.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q2. Explain the purpose of the Service Set Identifier (SSID) and discuss how disabling SSID broadcast affects wireless security.</b></p>
+                <button class="btn" onclick="showCodeAns('w14sq2')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w14sq2' style='display:none;'>- SSID Purpose:
+  A unique 32-character name that identifies a wireless local area network, allowing client devices to discover and connect to it.
+- Disabling SSID Broadcast:
+  Hides the name from simple browser lists, meaning users must type the SSID manually to join. However, this offers very weak security because the SSID is still transmitted in plaintext inside frame headers and can be captured easily using packet analyzers.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q3. Describe the purpose and operational benefit of implementing Virtual Local Area Networks (VLANs).</b></p>
+                <button class="btn" onclick="showCodeAns('w14sq3')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w14sq3' style='display:none;'>- Purpose of VLANs:
+  To segment a physical switch into multiple logical LAN networks, grouping users logically based on department/function (e.g. Admin, Operations) regardless of physical location.
+- Operational Benefits:
+  - Security: Restricts traffic flow between departments at Layer 2 (needs a router/Layer 3 switch to communicate between VLANs).
+  - Performance: Limits broadcast domains to smaller departments, reducing broadcast traffic congestion.
+  - Ease of Management: Allows administrators to easily move users to different networks via software configuration instead of re-cabling.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q4. Describe the function and operational role of a Wireless LAN Controller (WLC) in enterprise networks.</b></p>
+                <button class="btn" onclick="showCodeAns('w14sq4')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w14sq4' style='display:none;'>- Function of a WLC:
+  Acts as a centralized management hub for enterprise wireless Access Points (APs).
+- Operational Role:
+  - Centralized Configuration: Automatically pushes security profiles, SSIDs, and software updates to all APs.
+  - Radio Resource Management (RRM): Dynamically adjusts transmission power and channels on APs to reduce interference and optimize coverage.
+  - Seamless Roaming: Manages client handoffs between APs as they move throughout the building without dropping connection.
+  - Security Monitoring: Detects rogue APs and coordinate wireless security policies.</div>
+            </div>
+            <div class='step'>
+                <p><b>Q5. Design a secure wireless network deployment for a campus, and compare WPA2 and WPA3 protocols.</b></p>
+                <button class="btn" onclick="showCodeAns('w14sq5')">Show Answer Scheme</button>
+                <div class='code-editor' id='code-ans-w14sq5' style='display:none;'>- Secure Wireless Design:
+  Deploy centralized WLCs managing Lightweight Access Points (LWAPs) across campus. Configure separate VLANs and SSIDs for Students, Faculty, and Guests. Use 802.1X Enterprise Authentication (RADIUS server) for staff/student access.
+- WPA2 vs WPA3 Protocol Comparison:
+  - WPA2: Uses PSK with 4-Way Handshake, which is vulnerable to offline dictionary brute-force attacks if attackers capture the handshake frames.
+  - WPA3: Replaces PSK with Simultaneous Authentication of Equals (SAE), preventing offline dictionary attacks and providing Forward Secrecy (even if passphrase is leaked, past captured traffic cannot be decrypted). WPA3 also uses 192-bit cryptographic strength for enterprise.</div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 1) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 1) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 1) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 0) score++;
+
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if (q6 && parseInt(q6.value) === 0) score++;
+
+            const q7 = document.querySelector('input[name="q7"]:checked');
+            if (q7 && parseInt(q7.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 8</span>
+                <span class="lang-cn">得分：${score} / 8</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

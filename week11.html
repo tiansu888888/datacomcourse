@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 11: Client/Server Computing (Part 2) - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 11: Client/Server Computing (Part 2)</span>
+            <span class="lang-cn">第 11 周：客户机/服务器计算（第二部分）</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. Intranets vs. Extranets (7.4 - 7.5)</h3>
+                    <ul>
+                        <li><strong>Intranet:</strong> A secure, private network inside an enterprise accessible only to internal staff. Uses TCP/IP protocols to host private corporate services.</li>
+                        <li><strong>Extranet:</strong> An extension of the private network accessible to trusted external business partners, suppliers, or customers. Typically secured via VPNs or strict firewall rules.</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. Service Oriented Architecture (SOA) (7.6)</h3><p>SOA is a design style where business processes are broken down into self-contained, loosely coupled services (APIs) communicating over standardized protocols. This allows rapid service reuse and flexible system integration across heterogeneous enterprise environments.</p></div>
+                <div class='step'><h3>3. Cloud Computing Models (7.7)</h3>
+                    <ul>
+                        <li><strong>Infrastructure as a Service (IaaS):</strong> Provides virtualized computing resources (virtual machines, networks, storage) over the internet. (e.g. AWS EC2, Azure VM).</li>
+                        <li><strong>Platform as a Service (PaaS):</strong> Provides a hardware and software platform, letting developers build applications without managing servers. (e.g. Heroku, AWS Elastic Beanstalk).</li>
+                        <li><strong>Software as a Service (SaaS):</strong> Delivers fully functional software applications directly through a web browser. (e.g. Google Workspace, Salesforce).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. 内联网与外联网 (7.4 - 7.5)</h3>
+                    <ul>
+                        <li><strong>内联网 (Intranet)：</strong> 企业内部安全且私有的网络，仅限内部员工访问。使用 TCP/IP 协议来承载公司内部私有服务。</li>
+                        <li><strong>外联网 (Extranet)：</strong> 私有网络的延伸部分，允许受信任的外部合作伙伴、供应商或客户访问。通常通过 VPN 或严格的防火墙规则来保护。</li>
+                    </ul>
+                </div>
+                <div class='step'><h3>2. 面向服务的架构 (SOA) (7.6)</h3><p>SOA 是一种设计风格，其中业务流程被分解为独立的、松散耦合的服务 (API)，并通过标准化协议进行通信。这允许在异构企业环境中快速复用服务和灵活的系统集成。</p></div>
+                <div class='step'><h3>3. 云计算服务模型 (7.7)</h3>
+                    <ul>
+                        <li><strong>基础设施即服务 (IaaS)：</strong> 通过互联网提供虚拟化的计算资源（虚拟机、网络、存储）。（例如 AWS EC2、Azure VM）。</li>
+                        <li><strong>平台即服务 (PaaS)：</strong> 提供硬件 and 软件平台，使开发人员能够构建应用程序而无需管理底层的服务器。（例如 Heroku、AWS Elastic Beanstalk）。</li>
+                        <li><strong>软件即服务 (SaaS)：</strong> 直接通过网页浏览器交付功能完整的应用软件。（例如 Google Workspace、Salesforce）。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Firewall Security -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Firewall Network Zones</span>
+                <span class="lang-cn">概念可视化：防火墙网络区域</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8); margin-top: 15px;">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#C3B1E1"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Intranet Zone (Left) -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="60" rx="10" width="100" x="30" y="95"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="80" y="130" text-anchor="middle">Intranet</text>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="80" y="175" text-anchor="middle">Internal Staff</text>
+                    
+                    <!-- Firewall (Center) -->
+                    <rect fill="#D81B60" stroke="#000" stroke-width="2" height="120" rx="5" width="20" x="290" y="65"></rect>
+                    <text fill="#D81B60" font-family="Arial" font-size="12" font-weight="bold" x="300" y="50" text-anchor="middle">FIREWALL</text>
+                    
+                    <!-- Extranet Zone (Right) -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="60" rx="10" width="100" x="470" y="95"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="12" font-weight="bold" x="520" y="130" text-anchor="middle">Extranet</text>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="520" y="175" text-anchor="middle">Partners/Vendors</text>
+                    
+                    <!-- Traffic Lines -->
+                    <path d="M 130 115 L 290 115" fill="none" stroke="#000000" stroke-width="3" id="p1"></path>
+                    <path d="M 470 125 L 310 125" fill="none" stroke="#D81B60" stroke-width="3" id="p2"></path>
+                    
+                    <!-- Animation pulses: allowed going through, blocked at center -->
+                    <!-- Allowed green packet -->
+                    <circle fill="#000000" r="6" cx="130" cy="115">
+                        <animate attributeName="cx" values="130;300;470" dur="4s" repeatCount="indefinite"></animate>
+                    </circle>
+                    
+                    <!-- Blocked red packet -->
+                    <circle fill="#D81B60" r="6" cx="470" cy="125">
+                        <animate attributeName="cx" values="470;300;300" dur="4s" repeatCount="indefinite"></animate>
+                        <animate attributeName="opacity" values="1;1;0" dur="4s" repeatCount="indefinite"></animate>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Firewall placement:</strong> Firewalls filter traffic using Access Control Lists (ACLs). Place them at network perimeters to drop unsolicited external incoming requests, blocking raw scans on internal ports.</li>
+                <li><strong>Cloud Responsibility Model:</strong> In IaaS, you manage the OS, runtime, data, and applications. In PaaS, you manage only data and code. In SaaS, you manage only simple configuration settings.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>防火墙部署：</strong>防火墙使用访问控制列表 (ACL) 过滤流量。部署在网络边界以丢弃未请求的外部入站请求，从而防止对内部端口进行扫描。</li>
+                <li><strong>云服务共享责任模型：</strong>在 IaaS 中，你需要管理操作系统、运行时、数据和应用程序。在 PaaS 中，你只需管理数据和代码。在 SaaS 中，你只需管理简单的配置设置。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: ACL Firewall rules -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Configure Firewall ACL Rules</span>
+                    <span class="lang-cn">练习 1：配置防火墙 ACL 规则</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to configure:</b></p>
+                    <ol>
+                        <li>In Packet Tracer, open the Command Line Interface (CLI) of the boundary router.</li>
+                        <li>Create an Extended Access List (100-199 range) to block Telnet (port 23):
+                            <pre class="code-editor">Router(config)# access-list 101 deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq 23</pre>
+                        </li>
+                        <li>Permit all other IP traffic (remember Cisco's implicit deny all at the end of ACLs!):
+                            <pre class="code-editor">Router(config)# access-list 101 permit ip any any</pre>
+                        </li>
+                        <li>Apply the Access List inbound on the interface facing the Extranet subnet:
+                            <pre class="code-editor">Router(config)# interface gigabitEthernet 0/1
+Router(config-if)# ip access-group 101 in</pre>
+                        </li>
+                        <li>Verify using <code>show access-lists</code>. Try to Telnet from an Extranet host to an Intranet IP; it should fail, while web traffic (HTTP/HTTPS) succeeds.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>配置步骤：</b></p>
+                    <ol>
+                        <li>在 Packet Tracer 中，打开边界路由器的命令行界面 (CLI)。</li>
+                        <li>创建一个扩展访问控制列表（100-199 范围）以阻止 Telnet（端口 23）：
+                            <pre class="code-editor">Router(config)# access-list 101 deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq 23</pre>
+                        </li>
+                        <li>允许所有其他 IP 流量（记住 Cisco 在 ACL 末尾的隐式“拒绝所有”！）：
+                            <pre class="code-editor">Router(config)# access-list 101 permit ip any any</pre>
+                        </li>
+                        <li>在面向外网子网的接口入方向应用该访问控制列表：
+                            <pre class="code-editor">Router(config)# interface gigabitEthernet 0/1
+Router(config-if)# ip access-group 101 in</pre>
+                        </li>
+                        <li>使用命令 <code>show access-lists</code> 验证。尝试从外网主机 Telnet 到内网 IP；连接应被拒绝，而 Web 流量 (HTTP/HTTPS) 可以正常通过。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w11c0')">
+                    <span class="lang-en">Show Running ACL Command</span>
+                    <span class="lang-cn">显示运行中的 ACL 验证命令</span>
+                </button>
+                <div class='code-editor' id='code-ans-w11c0' style='display:none;'>[Cisco IOS Extended ACL Verification]:
+Router# show access-lists
+Extended IP access list 101
+    10 deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq telnet (3 matches)
+    20 permit ip any any (112 matches)</div>
+            </div>
+
+            <!-- Exercise 2: Cloud Benchmarking -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 2: Connect and Run Cloud Latency Diagnostics</span>
+                    <span class="lang-cn">练习 2：连接并运行云端延迟诊断</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to analyze:</b></p>
+                    <ol>
+                        <li>On a Windows host PC, open **PowerShell** or **Command Prompt**.</li>
+                        <li>Ping an AWS DynamoDB database endpoint in the Singapore region: <code>ping dynamodb.ap-southeast-1.amazonaws.com -n 10</code>.</li>
+                        <li>Observe the output. Note the average round-trip time (RTT).</li>
+                        <li>Compare with a ping to the US East region: <code>ping dynamodb.us-east-1.amazonaws.com -n 10</code>.</li>
+                        <li>Analyze the difference. Singapore region RTT should be &lt; 30ms, while US East RTT will be &gt; 180ms due to geographical fiber physical distance delays.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>分析步骤：</b></p>
+                    <ol>
+                        <li>在 Windows 主机 PC 上，打开 **PowerShell** 或 **命令提示符**。</li>
+                        <li>Ping 位于新加坡区域的 AWS DynamoDB 数据库端点： <code>ping dynamodb.ap-southeast-1.amazonaws.com -n 10</code>。</li>
+                        <li>观察输出。记录平均往返时间 (RTT)。</li>
+                        <li>与 ping 美国东部区域进行对比： <code>ping dynamodb.us-east-1.amazonaws.com -n 10</code>。</li>
+                        <li>分析差异。由于地理光纤物理距离传输延迟，新加坡的 RTT 应小于 30 毫秒，而美东的 RTT 应大于 180 毫秒。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w11c1')">
+                    <span class="lang-en">Show RTT Comparison Results</span>
+                    <span class="lang-cn">显示 RTT 对比结果</span>
+                </button>
+                <div class='code-editor' id='code-ans-w11c1' style='display:none;'>C:\> ping dynamodb.ap-southeast-1.amazonaws.com -n 10
+Pinging dynamodb.ap-southeast-1.amazonaws.com with 32 bytes of data:
+Reply from 52.94.38.10: time=15ms
+Reply from 52.94.38.10: time=18ms
+...
+Ping statistics:
+    Minimum = 15ms, Maximum = 19ms, Average = 16ms
+
+C:\> ping dynamodb.us-east-1.amazonaws.com -n 10
+Pinging dynamodb.us-east-1.amazonaws.com with 32 bytes of data:
+Reply from 54.239.30.22: time=182ms
+Reply from 54.239.30.22: time=185ms
+...
+Ping statistics:
+    Minimum = 182ms, Maximum = 188ms, Average = 184ms</div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Self-Check Practice Questions</span>
+                <span class="lang-cn">自测练习题</span>
+            </h2>
+            <div id="quiz-container">
+                <!-- Q1 (from Set A MCQ 27) -->
+                <div class='quiz-q'>
+                    <p><b>1. 
+                        <span class="lang-en">Identify which client type executes only the user interface presentation locally while the server runs all application logic.</span>
+                        <span class="lang-cn">识别哪种客户端类型仅在本地执行用户界面呈现，而服务器运行所有应用逻辑。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q0' value='0'>
+                        <span class="lang-en">Thick Client</span>
+                        <span class="lang-cn">胖客户端</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q0' value='1'>
+                        <span class="lang-en">Thin Client</span>
+                        <span class="lang-cn">瘦客户端</span>
+                    </label>
+                </div>
+                <!-- Q2 (from Set A MCQ 28) -->
+                <div class='quiz-q'>
+                    <p><b>2. 
+                        <span class="lang-en">Describe the primary role of middleware in client/server systems.</span>
+                        <span class="lang-cn">描述中间件在客户机/服务器系统中的主要作用。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q1' value='0'>
+                        <span class="lang-en">It connects heterogeneous client and server systems and allows them to communicate.</span>
+                        <span class="lang-cn">它连接异构客户机和服务器系统并允许它们进行通信。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q1' value='1'>
+                        <span class="lang-en">It physical routes IP packets across wide area networks.</span>
+                        <span class="lang-cn">它在广域网中物理路由 IP 数据包。</span>
+                    </label>
+                </div>
+                <!-- Q3 (from Set A MCQ 29) -->
+                <div class='quiz-q'>
+                    <p><b>3. 
+                        <span class="lang-en">Identify which tier in a 3-tier architecture hosts the business and application logic.</span>
+                        <span class="lang-cn">识别三层架构中哪一层承载了业务和应用逻辑。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q2' value='0'>
+                        <span class="lang-en">Application logic / Middleware tier</span>
+                        <span class="lang-cn">应用逻辑 / 中间件层</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q2' value='1'>
+                        <span class="lang-en">Database storage tier</span>
+                        <span class="lang-cn">数据库存储层</span>
+                    </label>
+                </div>
+                <!-- Q4 (from Set A MCQ 30) -->
+                <div class='quiz-q'>
+                    <p><b>4. 
+                        <span class="lang-en">Identify the standard destination TCP port used for MySQL database connections.</span>
+                        <span class="lang-cn">识别用于 MySQL 数据库连接的标准目标 TCP 端口。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q3' value='0'>
+                        <span class="lang-en">TCP 1433</span>
+                        <span class="lang-cn">TCP 1433</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q3' value='1'>
+                        <span class="lang-en">TCP 3306</span>
+                        <span class="lang-cn">TCP 3306</span>
+                    </label>
+                </div>
+                <!-- Q5 (from Set B MCQ 27) -->
+                <div class='quiz-q'>
+                    <p><b>5. 
+                        <span class="lang-en">Compare the key operational differences between thin and thick clients.</span>
+                        <span class="lang-cn">对比瘦客户端与胖客户端之间的核心运行差异。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q4' value='0'>
+                        <span class="lang-en">Thick clients execute major application processing logic locally, thin clients handle UI presentation only.</span>
+                        <span class="lang-cn">胖客户端在本地执行主要应用处理逻辑，瘦客户端仅处理用户界面呈现。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q4' value='1'>
+                        <span class="lang-en">Thin clients require higher hard drive space on local machines.</span>
+                        <span class="lang-cn">瘦客户端要求本地机器拥有更高的硬盘驱动器空间。</span>
+                    </label>
+                </div>
+                <!-- Q6 (from Set B MCQ 28) -->
+                <div class='quiz-q'>
+                    <p><b>6. 
+                        <span class="lang-en">Identify the standard destination TCP port used for Microsoft SQL Server database connections.</span>
+                        <span class="lang-cn">识别用于 Microsoft SQL Server 数据库连接的标准目标 TCP 端口。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q5' value='0'>
+                        <span class="lang-en">TCP 1433</span>
+                        <span class="lang-cn">TCP 1433</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q5' value='1'>
+                        <span class="lang-en">TCP 3306</span>
+                        <span class="lang-cn">TCP 3306</span>
+                    </label>
+                </div>
+                <!-- Q7 (from Set B MCQ 29) -->
+                <div class='quiz-q'>
+                    <p><b>7. 
+                        <span class="lang-en">Define what middleware represents in enterprise networks.</span>
+                        <span class="lang-cn">定义企业网络中中间件所代表的角色。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q6' value='0'>
+                        <span class="lang-en">Software running between application and network to facilitate database and service integration.</span>
+                        <span class="lang-cn">运行于应用程序与底层网络之间的软件，用于促进数据库和服务集成。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q6' value='1'>
+                        <span class="lang-en">A physical layer gateway device connecting remote WAN switches.</span>
+                        <span class="lang-cn">连接远程广域网交换机的物理层网关设备。</span>
+                    </label>
+                </div>
+                <!-- Q8 (from Set B MCQ 30) -->
+                <div class='quiz-q'>
+                    <p><b>8. 
+                        <span class="lang-en">Describe the function of the application server tier in 3-tier database applications.</span>
+                        <span class="lang-cn">描述三层数据库应用中应用服务器层的功能。</span>
+                    </b></p>
+                    <label class='quiz-label'>
+                        <input type='radio' name='q7' value='0'>
+                        <span class="lang-en">It hosts only the HTML text files of the landing pages.</span>
+                        <span class="lang-cn">它仅托管登录页面的 HTML 文本文件。</span>
+                    </label><label class='quiz-label'>
+                        <input type='radio' name='q7' value='1'>
+                        <span class="lang-en">It executes the core business logic and processes database queries.</span>
+                        <span class="lang-cn">它执行核心业务逻辑并处理数据库查询。</span>
+                    </label>
+                </div>
+                <button class="btn" onclick="checkQuiz()">
+                    <span class="lang-en">Submit Answers</span>
+                    <span class="lang-cn">提交答案</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the zone or service model on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的区域或服务模型与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="intranet">Intranet</div>
+                    <div class="match-btn match-term" data-key="extranet">Extranet</div>
+                    <div class="match-btn match-term" data-key="iaas">IaaS model</div>
+                    <div class="match-btn match-term" data-key="paas">PaaS model</div>
+                    <div class="match-btn match-term" data-key="saas">SaaS model</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="paas">
+                        <span class="lang-en">Platform for app developers with no server OS VM management</span>
+                        <span class="lang-cn">为开发人员提供硬件和开发平台，而无需管理底层系统虚拟机</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="extranet">
+                        <span class="lang-en">Boundary network secure extension for trusted external partners</span>
+                        <span class="lang-cn">为受信任的外部企业合作伙伴或供应商提供受限访问的边界网络</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="intranet">
+                        <span class="lang-en">Secure private network accessible only to internal employees</span>
+                        <span class="lang-cn">安全、私有且仅限企业内部员工访问的局域专用网络</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="saas">
+                        <span class="lang-en">Fully functional application software delivered through web browser</span>
+                        <span class="lang-cn">通过网页浏览器直接交互和使用的功能完整应用软件产品</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="iaas">
+                        <span class="lang-en">Virtualized computing hardware, storage, and networking over internet</span>
+                        <span class="lang-cn">通过互联网提供底层的虚拟化服务器、存储器和网络带宽设备</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            
+            const q0 = document.querySelector('input[name="q0"]:checked');
+            if (q0 && parseInt(q0.value) === 1) score++;
+            
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && parseInt(q1.value) === 0) score++;
+            
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && parseInt(q2.value) === 0) score++;
+            
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && parseInt(q3.value) === 1) score++;
+
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            if (q4 && parseInt(q4.value) === 0) score++;
+
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && parseInt(q5.value) === 0) score++;
+
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if (q6 && parseInt(q6.value) === 0) score++;
+
+            const q7 = document.querySelector('input[name="q7"]:checked');
+            if (q7 && parseInt(q7.value) === 1) score++;
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">You scored: ${score} / 8</span>
+                <span class="lang-cn">得分：${score} / 8</span>
+            </span>`;
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

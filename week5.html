@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: Distributed Data Processing (Part 2) & Quiz 1 - DBDC2623</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Macaron Palette */
+            --pastel-pink: #FFD1DC;
+            --pastel-mint: #B0EACD;
+            --pastel-blue: #AEC6CF;
+            --pastel-lavender: #C3B1E1;
+            --pastel-yellow: #FDFD96;
+            
+            --ink: #111111;
+            --ink-muted: #333333;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --radius-lg: 32px;
+            --radius-md: 16px;
+            
+            --spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender), var(--pastel-blue), var(--pastel-mint));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Auras */
+        body::before {
+            content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, var(--pastel-yellow) 0%, transparent 70%);
+            filter: blur(80px); opacity: 0.6; z-index: -1;
+            animation: floatAura 20s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, var(--pastel-pink) 0%, transparent 70%);
+            filter: blur(100px); opacity: 0.5; z-index: -1;
+            animation: floatAura 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; color: var(--ink); }
+        
+        .header { text-align: center; padding: 40px 20px 20px; position: relative; }
+        .header h1 { font-size: 2.5rem; margin-top: 20px; font-weight: 800; color: var(--ink); }
+        .nav-link { color: var(--ink-muted); text-decoration: none; font-weight: 700; display: inline-block; transition: all 0.4s var(--spring); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--glass-bg); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .nav-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: rgba(255,255,255,0.7); }
+        
+        .lang-btn {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            z-index: 10;
+        }
+
+        .container { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; position: relative; z-index: 1; }
+        
+        .card { 
+            background: var(--glass-bg); 
+            border-radius: var(--radius-lg); 
+            padding: 40px; 
+            box-shadow: var(--glass-shadow); 
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            transition: all 0.5s var(--spring);
+        }
+        .card h2 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 15px; margin-top: 0; font-size: 1.8rem;}
+        
+        .step { background: rgba(255,255,255,0.3); padding: 20px; margin-bottom: 15px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+        .step h3 { margin-top: 0; font-size: 1.3rem; }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--pastel-lavender), var(--pastel-pink));
+            color: var(--ink); 
+            padding: 12px 28px; 
+            border: 2px solid rgba(255,255,255,0.8); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--spring);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(195, 177, 225, 0.4); background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender)); }
+        
+        /* Quiz */
+        .quiz-q { margin-bottom: 25px; }
+        .quiz-label { display: block; padding: 12px 16px; cursor: pointer; transition: all 0.4s var(--spring); border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 1.1rem;}
+        .quiz-label:hover { background: rgba(255,255,255,0.4); border: 1px solid var(--glass-border); transform: translateX(5px);}
+        
+        /* Coding */
+        .code-editor { background: rgba(0,0,0,0.8); color: #F8F9FA; padding: 20px; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; line-height: 1.8; margin-top: 10px; font-size: 1rem; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); white-space: pre-wrap; }
+        .correct-ans { color: #0f5132; font-weight: 700; margin-top: 15px; display: inline-block; padding: 10px 16px; background: rgba(176, 234, 205, 0.6); border-radius: 12px; border: 1px solid var(--pastel-mint);}
+        
+        /* Tips Section override */
+        .card[style*="border-left"] { border-left: none !important; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(176, 234, 205, 0.3), rgba(255, 255, 255, 0.4)); }
+        .card[style*="border-left"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pastel-mint); box-shadow: 0 0 10px var(--pastel-mint); }
+        .card[style*="border-left"] h2 { border-bottom: none; color: #0f5132; }
+        
+        /* SVG Tweaks for Macaron Glassmorphism & High Contrast */
+        svg { background: transparent !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.05)); }
+        svg text { font-family: 'Arial', sans-serif !important; font-weight: bold !important; fill: #000000 !important; }
+        svg [fill="url(#navyGrad)"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 2px; }
+        svg [fill="#FFF"] { fill: rgba(255,255,255,0.8) !important; stroke: #000000 !important; stroke-width: 1px; }
+        svg [stroke="#1E3A8A"] { stroke: #000000 !important; stroke-width: 2px !important; }
+        svg [fill="#1E3A8A"] { fill: #000000 !important; }
+        svg [stroke="#FF6B6B"] { stroke: #D81B60 !important; }
+
+        /* Vocabulary Matching Game Styles */
+        .match-btn {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s var(--spring);
+            user-select: none;
+            text-align: left;
+        }
+        .match-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(3px);
+        }
+        .match-btn.selected {
+            background: var(--pastel-yellow) !important;
+            border: 2px solid var(--ink);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .match-btn.matched {
+            background: var(--pastel-mint) !important;
+            border: 1px solid var(--pastel-mint);
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none;
+            transform: none !important;
+        }
+        .match-btn.error {
+            background: var(--pastel-pink) !important;
+            border: 1px solid var(--pastel-pink);
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Translation CSS Rules */
+        .lang-cn { display: none !important; }
+        body.cn-active .lang-en { display: none !important; }
+        body.cn-active .lang-cn { display: block !important; }
+        
+        span.lang-cn { display: none !important; }
+        body.cn-active span.lang-en { display: none !important; }
+        body.cn-active span.lang-cn { display: inline !important; }
+
+        @media (max-width: 768px) {
+            .lang-btn {
+                position: static;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="nav-link">
+            <span class="lang-en">← Back to Hub</span>
+            <span class="lang-cn">← 返回主页</span>
+        </a>
+        <h1>
+            <span class="lang-en">Week 5: DDP Implications & Assessment 1</span>
+            <span class="lang-cn">第 5 周：DDP 网络影响与评估 1</span>
+        </h1>
+        <button class="btn lang-btn" onclick="toggleLanguage()">🌐 EN / 中文</button>
+    </div>
+
+    <div class="container">
+        <!-- Notes Section -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Core Concepts</span>
+                <span class="lang-cn">核心概念</span>
+            </h2>
+            <div class="lang-en">
+                <div class='step'><h3>1. Networking Implications of DDP (3.4)</h3><p>Distributed Data Processing relies heavily on a robust network backbone. Key challenges include maintaining consistent directory services (identifying where files and databases reside), managing synchronization traffic, handling concurrency control, and ensuring network link redundancy to support high-availability.</p></div>
+                <div class='step'><h3>2. Big Data Infrastructure (3.5)</h3><p>Big Data environments require highly scalable distributed architectures to handle the "3 Vs" (Volume, Velocity, Variety). Infrastructure components include distributed file systems (like HDFS or cloud object stores), high-throughput ingestion pipelines (like Kafka), and distributed query processing frameworks (like Spark or MapReduce) that partition execution workloads across clusters of servers.</p></div>
+            </div>
+            <div class="lang-cn">
+                <div class='step'><h3>1. DDP 的网络影响 (3.4)</h3><p>分布式数据处理高度依赖强大的网络主干。关键挑战包括维持一致的目录服务（识别文件和数据库所在位置）、管理同步流量、处理并发控制以及确保网络链路冗余以支持高可用性。</p></div>
+                <div class='step'><h3>2. 大数据基础设施 (3.5)</h3><p>大数据环境需要高度可扩展的分布式架构来处理“3 个 V”（量 Volume、速度 Velocity、多样性 Variety）。基础设施组件包括分布式文件系统（如 HDFS 或云对象存储）、高吞吐量摄取管道（如 Kafka）以及分布式查询处理框架（如 Spark 或 MapReduce），这些框架在服务器集群中划分执行工作负载。</p></div>
+            </div>
+        </div>
+
+        <!-- SVG Animation Section: Big Data Pipeline -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Concept Visualization: Big Data Infrastructure Pipeline</span>
+                <span class="lang-cn">概念可视化：大数据基础设施管道</span>
+            </h2>
+            <div style="background: rgba(255,255,255,0.5); border-radius: 8px; padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.8);">
+                <svg height="250" max-width="600" viewbox="0 0 600 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="navyGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD1DC"></stop>
+                            <stop offset="100%" stop-color="#AEC6CF"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Ingestion Stage -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="20" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="70" y="130" text-anchor="middle">Ingestion (Kafka)</text>
+                    
+                    <!-- Storage Stage -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="180" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="230" y="130" text-anchor="middle">Storage (HDFS)</text>
+                    
+                    <!-- Processing Stage -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="340" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="390" y="130" text-anchor="middle">Process (Spark)</text>
+                    
+                    <!-- Analysis Stage -->
+                    <rect fill="url(#navyGrad)" stroke="#000" stroke-width="2" height="50" rx="10" width="100" x="480" y="100"></rect>
+                    <text fill="#000000" font-family="Arial" font-size="11" font-weight="bold" x="530" y="130" text-anchor="middle">BI Dashboard</text>
+                    
+                    <!-- Connectors -->
+                    <path d="M 120 125 L 180 125" fill="none" stroke="#D81B60" stroke-width="3" id="p1"></path>
+                    <path d="M 280 125 L 340 125" fill="none" stroke="#D81B60" stroke-width="3" id="p2"></path>
+                    <path d="M 440 125 L 480 125" fill="none" stroke="#D81B60" stroke-width="3" id="p3"></path>
+                    
+                    <!-- Animated data flow -->
+                    <circle fill="#D81B60" r="5">
+                        <animateMotion dur="2s" repeatCount="indefinite" path="M 120 125 L 480 125"></animateMotion>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card" style="border-left: 5px solid #10B981;">
+            <h2>
+                <span class="lang-en">Tips</span>
+                <span class="lang-cn">提示</span>
+            </h2>
+            <div class="lang-en"><ul>
+                <li><strong>Bottleneck Identification:</strong> In distributed data tasks, a network bottleneck occurs when network transmission speed (link capacity) limits system throughput, keeping server CPUs idle while waiting for data.</li>
+                <li><strong>Batch vs. Stream Ingestion:</strong> Batch processing (Hadoop MapReduce) is suited for massive historical datasets analyzed overnight, while Stream processing (Apache Spark/Flink) handles real-time feeds (IoT, transactions) in milliseconds.</li>
+            </ul></div>
+            <div class="lang-cn"><ul>
+                <li><strong>瓶颈识别：</strong>在分布式数据任务中，当网络传输速度（链路容量）限制系统吞吐量时，就会发生网络瓶颈，使服务器 CPU 在等待数据时处于闲置状态。</li>
+                <li><strong>批处理 vs. 流式摄取：</strong>批处理（Hadoop MapReduce）适用于夜间分析的海量历史数据集，而流处理（Apache Spark/Flink）可在几毫秒内处理实时数据（物联网、交易）。</li>
+            </ul></div>
+        </div>
+
+        <!-- Practical Exercises -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Practical Exercises & Step-by-Step Guide</span>
+                <span class="lang-cn">实践练习与分步指南</span>
+            </h2>
+            
+            <!-- Exercise 1: Bottleneck Diagnostics -->
+            <div class='step'>
+                <p><b>
+                    <span class="lang-en">Exercise 1: Network Bottleneck Analysis & EtherChannel Solution</span>
+                    <span class="lang-cn">练习 1：网络瓶颈分析与以太通道 (EtherChannel) 解决方案</span>
+                </b></p>
+                <div class="lang-en">
+                    <p><b>Steps to complete:</b></p>
+                    <ol>
+                        <li>Open Cisco Packet Tracer. Place two <b>2960 Switches</b> (SwitchA and SwitchB) side by side.</li>
+                        <li>Connect them using two <b>Copper Cross-Over</b> cables between ports <code>FastEthernet0/1</code> and <code>FastEthernet0/2</code>. By default, Spanning Tree Protocol (STP) will block one port to prevent loops, limiting bandwidth to 100 Mbps.</li>
+                        <li>Bundle the interfaces using EtherChannel (LACP) to double the interface capacity to 200 Mbps and provide active load balancing.</li>
+                        <li>Configure EtherChannel on SwitchA and SwitchB. Both ports will turn green and act as a single logical trunk link.</li>
+                    </ol>
+                </div>
+                <div class="lang-cn">
+                    <p><b>完成步骤：</b></p>
+                    <ol>
+                        <li>打开 Cisco Packet Tracer。并排放置两台 <b>2960 交换机</b>（SwitchA 和 SwitchB）。</li>
+                        <li>使用两根 <b>铜交叉线</b> 连接它们，接口使用 <code>FastEthernet0/1</code> 和 <code>FastEthernet0/2</code>。默认情况下，生成树协议 (STP) 将阻塞其中一个接口以防止环路，可用带宽限制在 100 Mbps。</li>
+                        <li>通过配置以太网通道 (EtherChannel - LACP) 将这两个接口捆绑在一起，使可用带宽增加一倍至 200 Mbps，并提供主动负载均衡。</li>
+                        <li>在 SwitchA 和 SwitchB 上输入配置命令。绑定成功后，两个端口都将变成绿色，并作为一个逻辑中继链路工作。</li>
+                    </ol>
+                </div>
+                <button class="btn" onclick="showCodeAns('w5c0')">
+                    <span class="lang-en">Show Configuration Commands</span>
+                    <span class="lang-cn">显示配置命令</span>
+                </button>
+                <div class='code-editor' id='code-ans-w5c0' style='display:none;'>[SwitchA Configuration]:
+SwitchA(config)# interface range fastEthernet 0/1 - 2
+SwitchA(config-if-range)# channel-group 1 mode active
+SwitchA(config-if-range)# exit
+SwitchA(config)# interface port-channel 1
+SwitchA(config-if)# switchport mode trunk
+
+[SwitchB Configuration]:
+SwitchB(config)# interface range fastEthernet 0/1 - 2
+SwitchB(config-if-range)# channel-group 1 mode active
+SwitchB(config-if-range)# exit
+SwitchB(config)# interface port-channel 1
+SwitchB(config-if)# switchport mode trunk</div>
+            </div>
+        </div>
+
+        <!-- Quiz 1 Continuous Assessment Section -->
+        <div class="card" style="border: 2px solid var(--pastel-pink); background: rgba(255, 209, 220, 0.3);">
+            <h2>
+                <span class="lang-en">Continuous Assessment 1 (10% Weight)</span>
+                <span class="lang-cn">持续性阶段评估 1 (权重 10%)</span>
+            </h2>
+            <p><strong>
+                <span class="lang-en">Covers: Chapters 1, 2, and 3 (10 Questions)</span>
+                <span class="lang-cn">范围：第 1、2 和 3 章（共 10 题）</span>
+            </strong></p>
+            
+            <div id="quiz-1-container">
+                <!-- Q1 -->
+                <div class='quiz-q'>
+                    <p><b>1. <span class="lang-en">Which data flow mode is unidirectional?</span><span class="lang-cn">哪种数据流模式是单向的？</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q0' value='0'> <span class="lang-en">Simplex</span><span class="lang-cn">单工 (Simplex)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q0' value='1'> <span class="lang-en">Multiplex</span><span class="lang-cn">多路复用</span></label>
+                    <label class='quiz-label'><input type='radio' name='q0' value='2'> <span class="lang-en">Half-Duplex</span><span class="lang-cn">半双工</span></label>
+                    <label class='quiz-label'><input type='radio' name='q0' value='3'> <span class="lang-en">Full-Duplex</span><span class="lang-cn">全双工</span></label>
+                </div>
+                <!-- Q2 -->
+                <div class='quiz-q'>
+                    <p><b>2. <span class="lang-en">LAN stands for:</span><span class="lang-cn">LAN 代表：</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q1' value='0'> <span class="lang-en">Live Area Net</span><span class="lang-cn">Live Area Net</span></label>
+                    <label class='quiz-label'><input type='radio' name='q1' value='1'> <span class="lang-en">Local Area Net</span><span class="lang-cn">Local Area Net</span></label>
+                    <label class='quiz-label'><input type='radio' name='q1' value='2'> <span class="lang-en">Local Area Node</span><span class="lang-cn">Local Area Node</span></label>
+                    <label class='quiz-label'><input type='radio' name='q1' value='3'> <span class="lang-en">Local Area Network</span><span class="lang-cn">局域网 (Local Area Network)</span></label>
+                </div>
+                <!-- Q3 -->
+                <div class='quiz-q'>
+                    <p><b>3. <span class="lang-en">Which topology uses a central hub?</span><span class="lang-cn">哪种拓扑结构使用中央集线设备/中心节点？</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q2' value='0'> <span class="lang-en">Bus</span><span class="lang-cn">总线型拓扑 (Bus)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q2' value='1'> <span class="lang-en">Star</span><span class="lang-cn">星型拓扑 (Star)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q2' value='2'> <span class="lang-en">Ring</span><span class="lang-cn">环型拓扑 (Ring)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q2' value='3'> <span class="lang-en">Mesh</span><span class="lang-cn">网状拓扑 (Mesh)</span></label>
+                </div>
+                <!-- Q4 -->
+                <div class='quiz-q'>
+                    <p><b>4. <span class="lang-en">Data communication requires a:</span><span class="lang-cn">数据通信必须要有一个：</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q3' value='0'> <span class="lang-en">User</span><span class="lang-cn">用户 (User)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q3' value='1'> <span class="lang-en">Medium</span><span class="lang-cn">传输介质 (Medium)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q3' value='2'> <span class="lang-en">Printer</span><span class="lang-cn">打印机</span></label>
+                    <label class='quiz-label'><input type='radio' name='q3' value='3'> <span class="lang-en">Database</span><span class="lang-cn">数据库</span></label>
+                </div>
+                <!-- Q5 -->
+                <div class='quiz-q'>
+                    <p><b>5. <span class="lang-en">Which of the following is a physical connection line configuration type?</span><span class="lang-cn">以下哪项属于物理线路连接配置类型？</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q4' value='0'> <span class="lang-en">Soft connection</span><span class="lang-cn">软连接</span></label>
+                    <label class='quiz-label'><input type='radio' name='q4' value='1'> <span class="lang-en">Logic link</span><span class="lang-cn">逻辑链路</span></label>
+                    <label class='quiz-label'><input type='radio' name='q4' value='2'> <span class="lang-en">Multipoint connection</span><span class="lang-cn">多点连接</span></label>
+                    <label class='quiz-label'><input type='radio' name='q4' value='3'> <span class="lang-en">Point-to-Point connection</span><span class="lang-cn">点对点连接 (Point-to-Point)</span></label>
+                </div>
+                <!-- Q6 -->
+                <div class='quiz-q'>
+                    <p><b>6. <span class="lang-en">Information is defined as:</span><span class="lang-cn">信息被定义为：</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q5' value='0'> <span class="lang-en">Noise</span><span class="lang-cn">噪声</span></label>
+                    <label class='quiz-label'><input type='radio' name='q5' value='1'> <span class="lang-en">Raw data</span><span class="lang-cn">原始数据 (Raw data)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q5' value='2'> <span class="lang-en">Input files</span><span class="lang-cn">输入文件</span></label>
+                    <label class='quiz-label'><input type='radio' name='q5' value='3'> <span class="lang-en">Processed data</span><span class="lang-cn">经过处理的数据 (Processed data)</span></label>
+                </div>
+                <!-- Q7 -->
+                <div class='quiz-q'>
+                    <p><b>7. <span class="lang-en">Protocols are:</span><span class="lang-cn">协议是：</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q6' value='0'> <span class="lang-en">Hardware appliances</span><span class="lang-cn">硬件设备</span></label>
+                    <label class='quiz-label'><input type='radio' name='q6' value='1'> <span class="lang-en">Application software</span><span class="lang-cn">应用软件</span></label>
+                    <label class='quiz-label'><input type='radio' name='q6' value='2'> <span class="lang-en">A set of rules governing communication</span><span class="lang-cn">管理通信的一套规则 (Set of rules)</span></label>
+                    <label class='quiz-label'><input type='radio' name='q6' value='3'> <span class="lang-en">Physical cables</span><span class="lang-cn">物理光缆</span></label>
+                </div>
+                <!-- Q8 -->
+                <div class='quiz-q'>
+                    <p><b>8. <span class="lang-en">Which international organization officially publishes standards like OSI?</span><span class="lang-cn">哪个国际组织正式发布了诸如 OSI 等标准？</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q7' value='0'> <span class="lang-en">ISO</span><span class="lang-cn">ISO</span></label>
+                    <label class='quiz-label'><input type='radio' name='q7' value='1'> <span class="lang-en">IBM</span><span class="lang-cn">IBM</span></label>
+                    <label class='quiz-label'><input type='radio' name='q7' value='2'> <span class="lang-en">DELL</span><span class="lang-cn">DELL</span></label>
+                    <label class='quiz-label'><input type='radio' name='q7' value='3'> <span class="lang-en">CISCO</span><span class="lang-cn">CISCO</span></label>
+                </div>
+                <!-- Q9 -->
+                <div class='quiz-q'>
+                    <p><b>9. <span class="lang-en">Distributed data processing involves:</span><span class="lang-cn">分布式数据处理涉及到：</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q8' value='0'> <span class="lang-en">One central CPU</span><span class="lang-cn">单个中央 CPU</span></label>
+                    <label class='quiz-label'><input type='radio' name='q8' value='1'> <span class="lang-en">No networking requirements</span><span class="lang-cn">无网络连接要求</span></label>
+                    <label class='quiz-label'><input type='radio' name='q8' value='2'> <span class="lang-en">Single task reliance</span><span class="lang-cn">单一任务依赖</span></label>
+                    <label class='quiz-label'><input type='radio' name='q8' value='3'> <span class="lang-en">Multiple computers connected via a network</span><span class="lang-cn">通过网络连接的多台计算机</span></label>
+                </div>
+                <!-- Q10 -->
+                <div class='quiz-q'>
+                    <p><b>10. <span class="lang-en">Timeliness in data quality refers to data:</span><span class="lang-cn">数据质量中的“时效性”是指数据：</span></b></p>
+                    <label class='quiz-label'><input type='radio' name='q9' value='0'> <span class="lang-en">Being 100% accurate</span><span class="lang-cn">达到 100% 准确性</span></label>
+                    <label class='quiz-label'><input type='radio' name='q9' value='1'> <span class="lang-en">Ensuring complete security encryption</span><span class="lang-cn">确保完全安全加密</span></label>
+                    <label class='quiz-label'><input type='radio' name='q9' value='2'> <span class="lang-en">Format correctness</span><span class="lang-cn">格式的正确性</span></label>
+                    <label class='quiz-label'><input type='radio' name='q9' value='3'> <span class="lang-en">Arriving when needed</span><span class="lang-cn">在需要时及时到达 (Arriving when needed)</span></label>
+                </div>
+                
+                <button class="btn" onclick="checkQuiz1()">
+                    <span class="lang-en">Submit Assessment</span>
+                    <span class="lang-cn">提交评估</span>
+                </button>
+                <div id="quiz-result"></div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div class="card">
+            <h2>
+                <span class="lang-en">Vocabulary Matching Game</span>
+                <span class="lang-cn">词汇配对游戏</span>
+            </h2>
+            <p>
+                <span class="lang-en">Match the Big Data/DDP term on the left with its definition on the right. (Click a term, then click its matching definition).</span>
+                <span class="lang-cn">将左侧的大数据/DDP 术语与右侧的定义进行配对。（点击术语，然后点击匹配的定义）。</span>
+            </p>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top: 20px;">
+                <!-- Terms -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-term" data-key="kafka">Kafka</div>
+                    <div class="match-btn match-term" data-key="spark">Spark</div>
+                    <div class="match-btn match-term" data-key="bottleneck">Network Bottleneck</div>
+                    <div class="match-btn match-term" data-key="hdfs">HDFS</div>
+                </div>
+                <!-- Definitions (Shuffled) -->
+                <div style="width: 48%; display: flex; flex-direction: column; gap: 10px;">
+                    <div class="match-btn match-def" data-key="hdfs">
+                        <span class="lang-en">High-throughput distributed storage system for massive files</span>
+                        <span class="lang-cn">用于海量文件的高吞吐量分布式存储系统</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="kafka">
+                        <span class="lang-en">Data ingestion queue for real-time streaming pipelines</span>
+                        <span class="lang-cn">用于实时数据流管道的高效数据摄取队列</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="bottleneck">
+                        <span class="lang-en">Constraint where network link capacity limits CPU compute speed</span>
+                        <span class="lang-cn">网络链路吞吐容量限制 CPU 计算速度的瓶颈约束</span>
+                    </div>
+                    <div class="match-btn match-def" data-key="spark">
+                        <span class="lang-en">High-speed distributed memory-based query processing framework</span>
+                        <span class="lang-cn">基于内存的高速分布式查询与运算处理框架</span>
+                    </div>
+                </div>
+            </div>
+            <div id="match-message" style="margin-top: 15px; font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLanguage() {
+            document.body.classList.toggle('cn-active');
+        }
+
+        function checkQuiz1() {
+            let score = 0;
+            const answers = [0, 3, 1, 1, 3, 3, 2, 0, 3, 3];
+            
+            for (let i = 0; i < 10; i++) {
+                const q = document.querySelector(`input[name="q${i}"]:checked`);
+                if (q && parseInt(q.value) === answers[i]) {
+                    score++;
+                }
+            }
+            
+            document.getElementById('quiz-result').innerHTML = `<span class='correct-ans'>
+                <span class="lang-en">Assessment Result: You scored ${score} / 10 (${score * 10}%)</span>
+                <span class="lang-cn">评估结果：您的得分是 ${score} / 10 (${score * 10}%)</span>
+            </span>`;
+        }
+
+        function showCodeAns(id) {
+            const el = document.getElementById('code-ans-' + id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Matching Game JS
+        let selectedTerm = null;
+        let selectedDef = null;
+
+        document.querySelectorAll('.match-term').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedTerm = item;
+                checkMatch();
+            });
+        });
+
+        document.querySelectorAll('.match-def').forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.classList.contains('matched')) return;
+                document.querySelectorAll('.match-def').forEach(d => d.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedDef = item;
+                checkMatch();
+            });
+        });
+
+        function checkMatch() {
+            if (selectedTerm && selectedDef) {
+                const termKey = selectedTerm.getAttribute('data-key');
+                const defKey = selectedDef.getAttribute('data-key');
+                const msgEl = document.getElementById('match-message');
+                if (termKey === defKey) {
+                    selectedTerm.classList.add('matched');
+                    selectedDef.classList.add('matched');
+                    selectedTerm.classList.remove('selected');
+                    selectedDef.classList.remove('selected');
+                    selectedTerm = null;
+                    selectedDef = null;
+                    
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132;">
+                            <span class="lang-en">Correct Match!</span>
+                            <span class="lang-cn">配对正确！</span>
+                        </span>`;
+                    }
+                    
+                    const unmatched = document.querySelectorAll('.match-term:not(.matched)');
+                    if (unmatched.length === 0 && msgEl) {
+                        msgEl.innerHTML = `<span style="color: #0f5132; font-size: 1.2rem;">
+                            <span class="lang-en">🎉 Congratulations! You matched all terms correctly!</span>
+                            <span class="lang-cn">🎉 恭喜！您已成功配对所有词汇！</span>
+                        </span>`;
+                    }
+                } else {
+                    selectedTerm.classList.add('error');
+                    selectedDef.classList.add('error');
+                    if (msgEl) {
+                        msgEl.innerHTML = `<span style="color: #D81B60;">
+                            <span class="lang-en">Incorrect Match! Try again.</span>
+                            <span class="lang-cn">配对错误！请再试一次。</span>
+                        </span>`;
+                    }
+                    const t = selectedTerm;
+                    const d = selectedDef;
+                    setTimeout(() => {
+                        t.classList.remove('error', 'selected');
+                        d.classList.remove('error', 'selected');
+                    }, 500);
+                    selectedTerm = null;
+                    selectedDef = null;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
